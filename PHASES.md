@@ -1,0 +1,166 @@
+﻿# EstateHub: Phases and Progress Tracker
+
+Source: EstateHub Developer Brief (Unsa Alam, December 2026).
+Stack: Next.js (App Router, TypeScript) + Supabase (Postgres, Auth, Storage) + replaceable AI provider. Deployment to Vercel is planned for Phase 6.
+
+Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
+
+## Progress at a glance
+
+| Phase | Name | Status |
+|-------|------|--------|
+| 0 | Foundation | [x] |
+| 1 | Login, roles and CRM | [~] |
+| 2 | Listings and search | [ ] |
+| 3 | Rentals and documents | [ ] |
+| 4 | Commissions and dashboard | [ ] |
+| 5 | AI tools | [ ] |
+| 6 | Deployment and hardening | [ ] |
+| 7 | Handover | [ ] |
+
+Rule: a phase is only "done" when its exit checks pass locally. Deployment is handled in Phase 6.
+
+---
+
+## Deployment-readiness rules (apply to every phase)
+
+We do not deploy until Phase 6, but the code is written so it can be deployed to Vercel without rework.
+
+1. **No local disk writes.** Vercel functions have a read-only, ephemeral filesystem. All uploads go to Supabase Storage, never to `/public` or `fs`.
+2. **Cloud Supabase for the live demo.** A local Supabase instance is fine for development, but Vercel cannot reach it. Migrations live in `supabase/migrations` and are applied to a hosted project.
+3. **Secrets only in environment variables.** Set in Vercel project settings. `.env.local` is git-ignored; `.env.example` lists every variable with no values. The Supabase service-role key is server-only and never prefixed `NEXT_PUBLIC_`.
+4. **Large uploads bypass our functions.** Vercel limits request body size on functions, so documents and CSVs upload straight to Supabase Storage (signed upload URLs), then are processed from there.
+5. **Time-limited functions.** Long work (CSV import, AI calls) must be chunked or streamed. Check the current Vercel function duration limit for the chosen plan before Phase 2.
+6. **Scheduled reminders use Vercel Cron** (follow-ups, lease renewals) calling a protected route. Checked: the Hobby plan allows one run per day at most, so reminders are a daily digest (see `docs/LIMITS.md`).
+7. **AI provider must work from Vercel.** A local model cannot be reached from Vercel, so the provider interface has: a hosted free-tier provider for the demo, a deterministic mock for tests, and an optional local provider for development only.
+8. **Build must be clean.** `next build`, type-check and lint pass with no errors in CI before every deploy. Use `@supabase/ssr` for cookie-based auth so middleware and server components work on Vercel.
+9. **Preview deployments.** Each branch gets a Vercel preview; only `main` goes to the live demo URL.
+10. **Check current free-plan limits first** (Vercel and Supabase), as the brief requires. Record what we found in `docs/LIMITS.md`.
+
+---
+
+## Phase 0: Foundation
+
+Goal: a clean, working app skeleton that runs locally. No deployment yet.
+
+- [x] Create Next.js app (TypeScript, App Router, Tailwind), ESLint (Prettier not added; optional)
+- [x] Initialise git repo, `.gitignore`, `.env.example`
+- [x] Supabase project structure: `supabase/migrations`, `supabase/seed`
+- [x] Supabase client helpers (browser, server, middleware) via `@supabase/ssr`
+- [x] Health route that checks the Supabase connection (reports 
+ot_configured until keys are set)
+- [x] `docs/LIMITS.md` with current Vercel and Supabase free-plan limits (re-check in Phase 6)
+- [x] CI check: install, lint, type-check, build
+
+Exit checks: lint, typecheck and build pass; app runs locally; health route responds.
+
+## Phase 1: Login, roles and CRM
+
+Brief modules: CRM and agents.
+
+- [x] Set up Supabase for development (hosted dev project `estatehub-dev`) and confirm `/api/health` returns ok
+- [ ] Auth: sign-in, sign-out, password reset
+- [ ] Roles: Agent, Manager, Finance, Tenant, Admin (profiles table + role)
+- [ ] Row Level Security on every table, with automated policy tests
+- [ ] Admin screen: manage users and roles
+- [ ] Leads: capture form, pipeline stages, assignment (manager), follow-up reminders
+- [ ] Prospecting list with consent and opt-out status
+- [ ] Audit log table, written by database triggers
+- [ ] Agent scorecard: leads, response time, viewings, deals, revenue
+- [ ] Mobile-friendly layout
+
+Exit checks: an agent cannot open another agent's lead (tested); a lead moves enquiry to closed deal; role logins work locally.
+
+## Phase 2: Listings and search
+
+- [ ] Listings: photos (Supabase Storage), status, owner
+- [ ] Search by area, price, type and features
+- [ ] Buyer matching (leads matched to listings)
+- [ ] CSV import and sample feed import (upload to Storage, then process)
+- [ ] Synthetic South African sample data (areas, prices in ZAR)
+- [ ] No scraping of Property24 or Private Property
+
+Exit checks: search filters return correct results; CSV import works locally; photos load.
+
+## Phase 3: Rentals and documents
+
+- [ ] Tenant application form (works on a phone)
+- [ ] Document upload to private, encrypted Storage bucket with role-based access
+- [ ] Review and approval flow
+- [ ] Lease dates, rent status, renewal reminders (Vercel Cron)
+- [ ] Deletion on request (POPIA), logged in audit log
+
+Exit checks: a tenant submits an application with documents on a phone; a non-authorised user cannot fetch another tenant's file URL.
+
+## Phase 4: Commissions and dashboard
+
+- [ ] Configurable splits between agency and agents
+- [ ] VAT handling, amounts stored as integer cents
+- [ ] Approval before payout (Finance), with change history
+- [ ] Hand-calculated test sheet committed as test fixtures
+- [ ] Dashboard: pipeline, listings, rentals, commissions
+
+Exit checks: commission totals match the test sheet exactly; closed deal produces a commission that needs approval.
+
+## Phase 5: AI tools
+
+- [ ] AI provider interface (hosted demo provider, mock, optional local)
+- [ ] Property descriptions and social posts from listing facts only
+- [ ] Agent review and approve step before any draft is used
+- [ ] Suggested follow-up messages, never sent automatically
+- [ ] Guard: no identity documents or tenant details in any prompt (tested)
+- [ ] Check for invented features (compare draft to listing facts)
+
+Exit checks: generated descriptions contain no features missing from the listing; nothing is sent without agent action.
+
+## Phase 6: Deployment and hardening
+
+Goal: the finished app is live on Vercel, production-configured and verified.
+(First deployment happens here. Earlier phases are built and tested locally.)
+
+- [ ] **You:** create the GitHub repo, Vercel project and hosted Supabase project
+- [ ] First deploy; confirm `/api/health` returns ok on the live URL
+- [ ] Production Supabase project: all migrations applied, RLS confirmed on every table
+- [ ] Production environment variables set in Vercel (no secrets in the repo; service-role key server-only)
+- [ ] Storage buckets configured: private and encrypted for documents, listing photos as intended
+- [ ] Vercel Cron jobs live and protected (follow-up and lease-renewal reminders)
+- [ ] Hosted AI provider connected and working from Vercel
+- [ ] Seed demo data and one login per role on the live site
+- [ ] POPIA review: consent, role-based access, audit log, deletion on request
+- [ ] Full end-to-end run of all five acceptance criteria on the live URL, including on a phone
+- [ ] Security pass: dependency audit, security headers, no exposed keys, error pages without internals
+- [ ] Final production deploy from `main` and stable demo URL
+
+Exit checks: all five brief acceptance criteria pass on the live URL; every role login works; no secrets in the repository.
+
+## Phase 7: Handover
+
+Goal: everything the brief lists under "What to hand over", packaged. No new features.
+
+- [ ] Source code in a clean, tagged release
+- [ ] Setup guide (README): local setup, Supabase migrations, env vars, Vercel deployment steps
+- [ ] `.env.example` complete
+- [ ] Sample data and seed scripts documented
+- [ ] Live demo link with a login for each role
+- [ ] Screenshots of each module and role
+- [ ] Short walkthrough video
+- [ ] Final check: someone else can follow the guide and get a working copy
+
+Exit checks: all handover items delivered and the setup guide works from a fresh clone.
+
+---
+
+## Change log
+
+| Date | Note |
+|------|------|
+| 2026-12-28 | Plan created from the developer brief |
+| 2026-12-28 | Phase 0 code scaffolded and verified locally (lint, typecheck, build, health route) |
+| 2026-12-29 | Deployment deferred to Phase 6 by request; Phase 0 closed as local-only foundation |
+| 2026-12-28 | Added Phase 6 (Deployment and hardening); Handover is now Phase 7, the last |
+
+
+
+
+
+
