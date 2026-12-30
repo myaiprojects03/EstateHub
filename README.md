@@ -1,4 +1,4 @@
-﻿# EstateHub
+# EstateHub
 
 Real estate management platform for a South African agency: leads, listings, rentals and commissions, with AI help for marketing. Uses synthetic data only.
 
@@ -18,6 +18,38 @@ npm run dev
 
 Open http://localhost:3000. Check the Supabase connection at http://localhost:3000/api/health (200 = ok, 503 = not configured or unreachable).
 
+## Database
+
+The schema lives in `supabase/migrations` and is applied in order. Access rules are enforced in the database (Row Level Security), not only in the app.
+
+### Local database (needs Docker Desktop)
+
+```bash
+npx supabase start     # first run downloads images
+npx supabase db reset  # applies migrations and the demo seed
+npm run test:db        # runs the access-rule tests
+npx supabase stop
+```
+
+`supabase/seed/01_dev_users.sql` creates one demo login per role plus sample leads, for the local database only. The logins and the shared dev password are listed at the top of that file.
+
+To run the app against the local database, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the values `npx supabase status` prints, for example in a `.env.local` file (it overrides `.env`).
+
+### Hosted project
+
+```bash
+npx supabase login
+npx supabase link --project-ref <your-project-ref>
+npx supabase db push
+```
+
+New sign-ups are tenants. To make the first admin, run this once in the Supabase dashboard SQL editor, using the email you signed up with:
+
+```sql
+update public.profiles set role = 'admin' where email = 'you@example.com';
+```
+
+After that, admins promote other users on the Users page.
 ## Checks
 
 ```bash

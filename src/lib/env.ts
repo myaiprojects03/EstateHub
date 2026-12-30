@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Central place for reading environment variables.
  * Public values (NEXT_PUBLIC_*) are safe in the browser.
  * Anything without that prefix is server-only and must never be imported by client code.

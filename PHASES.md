@@ -1,4 +1,4 @@
-﻿# EstateHub: Phases and Progress Tracker
+# EstateHub: Phases and Progress Tracker
 
 Source: EstateHub Developer Brief (Unsa Alam, December 2026).
 Stack: Next.js (App Router, TypeScript) + Supabase (Postgres, Auth, Storage) + replaceable AI provider. Deployment to Vercel is planned for Phase 6.
@@ -10,7 +10,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 | Phase | Name | Status |
 |-------|------|--------|
 | 0 | Foundation | [x] |
-| 1 | Login, roles and CRM | [~] |
+| 1 | Login, roles and CRM | [x] |
 | 2 | Listings and search | [ ] |
 | 3 | Rentals and documents | [ ] |
 | 4 | Commissions and dashboard | [ ] |
@@ -47,8 +47,7 @@ Goal: a clean, working app skeleton that runs locally. No deployment yet.
 - [x] Initialise git repo, `.gitignore`, `.env.example`
 - [x] Supabase project structure: `supabase/migrations`, `supabase/seed`
 - [x] Supabase client helpers (browser, server, middleware) via `@supabase/ssr`
-- [x] Health route that checks the Supabase connection (reports 
-ot_configured until keys are set)
+- [x] Health route that checks the Supabase connection (reports `not_configured` until keys are set)
 - [x] `docs/LIMITS.md` with current Vercel and Supabase free-plan limits (re-check in Phase 6)
 - [x] CI check: install, lint, type-check, build
 
@@ -59,17 +58,22 @@ Exit checks: lint, typecheck and build pass; app runs locally; health route resp
 Brief modules: CRM and agents.
 
 - [x] Set up Supabase for development (hosted dev project `estatehub-dev`) and confirm `/api/health` returns ok
-- [ ] Auth: sign-in, sign-out, password reset
-- [ ] Roles: Agent, Manager, Finance, Tenant, Admin (profiles table + role)
-- [ ] Row Level Security on every table, with automated policy tests
-- [ ] Admin screen: manage users and roles
-- [ ] Leads: capture form, pipeline stages, assignment (manager), follow-up reminders
-- [ ] Prospecting list with consent and opt-out status
-- [ ] Audit log table, written by database triggers
-- [ ] Agent scorecard: leads, response time, viewings, deals, revenue
-- [ ] Mobile-friendly layout
+- [x] Hosted dev project has the migrations and a first admin (done by you; admin screens confirmed working on the hosted project)
+- [x] Auth: sign-in, sign-out, sign-up (verified in browser)
+- [x] Password reset: verified end to end locally (email link, new password, old password rejected). On the hosted project the built-in email service allows only a few emails an hour, so testing it there waits for a custom email provider (Phase 6)
+- [x] Roles: Agent, Manager, Finance, Tenant, Admin (profiles table + role)
+- [x] Row Level Security on every table, with automated policy tests (37 tests, `npm run test:db`)
+- [x] Admin screen: manage users and roles (verified in browser)
+- [x] Leads: capture form, pipeline stages (verified in browser)
+- [x] Lead assignment by manager and in-app follow-up reminders (verified in browser: assigned an unassigned lead, it appeared for that agent, an overdue follow-up showed on the dashboard and cleared when marked done)
+- [x] Prospecting list with consent and opt-out status (verified in browser: consent granted shows OK to contact, recording an opt-out flips it to Do not contact)
+- [x] Audit log table, written by database triggers, with an admin viewer (verified in browser)
+- [x] Agent scorecard: leads, response time, viewings, deals, revenue (verified in browser)
+- [x] Mobile-friendly layout (checked at phone width on the leads page)
 
-Exit checks: an agent cannot open another agent's lead (tested); a lead moves enquiry to closed deal; role logins work locally.
+Exit checks: an agent cannot open another agent's lead (tested); a lead moves enquiry to closed deal; all five role logins work (agent, manager, admin, finance and tenant checked locally; admin checked on the hosted project).
+
+Carried to later phases: daily follow-up reminder email and a keep-alive request for the Supabase free plan's inactivity pause (both Phase 6, with the email provider and the once-a-day Vercel cron).
 
 ## Phase 2: Listings and search
 
@@ -156,6 +160,7 @@ Exit checks: all handover items delivered and the setup guide works from a fresh
 |------|------|
 | 2026-12-28 | Plan created from the developer brief |
 | 2026-12-28 | Phase 0 code scaffolded and verified locally (lint, typecheck, build, health route) |
+| 2026-12-30 | Phase 1 built and checked locally: roles, access rules with tests, auth, leads pipeline, prospects, scorecard, admin users and audit log. Then: hosted database set up, remaining screens clicked through, password reset verified, login form keeps the email after a failed attempt. Daily reminder email carried to Phase 6 |
 | 2026-12-29 | Deployment deferred to Phase 6 by request; Phase 0 closed as local-only foundation |
 | 2026-12-28 | Added Phase 6 (Deployment and hardening); Handover is now Phase 7, the last |
 
