@@ -97,13 +97,26 @@ Notes:
 
 ## Phase 3: Rentals and documents
 
-- [ ] Tenant application form (works on a phone)
-- [ ] Document upload to private, encrypted Storage bucket with role-based access
-- [ ] Review and approval flow
-- [ ] Lease dates, rent status, renewal reminders (Vercel Cron)
-- [ ] Deletion on request (POPIA), logged in audit log
+- [x] Tenant application form that works on a phone: browse available rentals, start a draft, save and come back, submit with consent (verified in browser at 375px wide)
+- [x] Document upload to a private Storage bucket (PDF or photo, 10 MB each, up to 10). Photos are shrunk in the browser (a 9 MB PNG became 1.8 MB); corrupt files are refused with a clear message. ID document and proof of income are required before submitting
+- [x] Access by role: the applicant, the listing's agent, managers and admins can open a file; other agents, finance and other tenants cannot (404). Files are never public: each click makes a 60-second signed link, and staff opens are written to the audit log
+- [x] Review and approval: start review, approve, or decline with a note; the applicant sees the decision and can withdraw
+- [x] Approved application becomes a lease: monthly rent schedule is generated, the rental is marked as let, payments are recorded per month, overdue and part-paid rent is flagged, leases can be renewed (new rent applies to the added months) or ended
+- [x] Renewal reminders: leases ending within 60 days show on the dashboard and as a "Renewals due" list on the Leases page
+- [x] Deletion on request (POPIA): the applicant asks, an admin erases from Privacy requests; files are removed, personal details are scrubbed, an ERASE entry is logged. The audit log never holds the personal details, so erasure is complete
+- [x] Tests: 89 rental tests (171 database tests in total) and 64 unit tests
 
-Exit checks: a tenant submits an application with documents on a phone; a non-authorised user cannot fetch another tenant's file URL.
+Exit checks (both verified in browser against the local database): a tenant submitted an application with an ID photo and a PDF on a phone-sized screen; a different agent and a made-up document ID both get 404 on another person's file, and finance cannot see applications.
+
+Notes:
+- Tenants see rentals through a limited view that hides the street address and the owner. Finance has read-only access to leases and rent, and none to applications.
+- Documents are encrypted at rest by Supabase Storage (the platform's own encryption). There is no extra per-file encryption in the app.
+- A lease keeps its tenant name and property details as a financial record, so erasing an application does not remove the lease. A listing with applications or a lease cannot be deleted; set it to Withdrawn instead.
+- Rent is charged in full for each calendar month (no proration for a part first or last month). Money is stored as integer cents.
+- Found and fixed during browser checks: starting an application failed because the select rule could not see a row created in the same statement. It is now covered by a test.
+- Not done here, moved to Phase 6: the daily Vercel Cron job and reminder email for renewals (the in-app list is built), plus demo documents on the live site.
+- The hosted project needs `npx supabase db push --remote` for BOTH the listings and the rentals migrations.
+- Demo data (`03_dev_rentals.sql`): Sipho's active lease on the Berea townhouse (rent overdue, ends within 60 days) and a submitted application on the Brooklyn flat.
 
 ## Phase 4: Commissions and dashboard
 
@@ -171,11 +184,6 @@ Exit checks: all handover items delivered and the setup guide works from a fresh
 | 2026-12-28 | Phase 0 code scaffolded and verified locally (lint, typecheck, build, health route) |
 | 2026-12-30 | Phase 1 built and checked locally: roles, access rules with tests, auth, leads pipeline, prospects, scorecard, admin users and audit log. Then: hosted database set up, remaining screens clicked through, password reset verified, login form keeps the email after a failed attempt. Daily reminder email carried to Phase 6 |
 | 2026-12-30 | Phase 2 built and checked locally: listings with photos, search, two-way buyer matching, CSV/JSON import with preview, sample data. Fixed during checks: deleting a listing left its photo file behind (storage rule now lets managers clean up), and cancelled imports left uploads behind |
+| 2026-12-30 | Phase 3 built and checked locally: tenant applications with documents, review and approval, leases and rent tracking, POPIA erasure. Fixed during checks: starting an application failed on `insert ... returning` |
 | 2026-12-29 | Deployment deferred to Phase 6 by request; Phase 0 closed as local-only foundation |
 | 2026-12-28 | Added Phase 6 (Deployment and hardening); Handover is now Phase 7, the last |
-
-
-
-
-
-

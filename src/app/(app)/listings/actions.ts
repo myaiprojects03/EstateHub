@@ -232,6 +232,9 @@ export async function deleteListing(formData: FormData) {
   const { data: photos } = await supabase.from("listing_photos").select("storage_path").eq("listing_id", id);
 
   const { data: removed, error } = await supabase.from("listings").delete().eq("id", id).select("id");
+  if (error?.code === "23503") {
+    backWithError(id, "This listing has rental applications or a lease, so it cannot be deleted. Set it to Withdrawn instead.");
+  }
   if (error || !removed?.length) backWithError(id, "Could not delete the listing.");
 
   // The photo rows go with the listing; remove the files too.

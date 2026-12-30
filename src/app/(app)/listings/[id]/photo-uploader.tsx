@@ -5,26 +5,9 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { registerPhoto } from "../actions";
 import { MAX_PHOTOS_PER_LISTING, PHOTO_BUCKET, PHOTO_MAX_BYTES, PHOTO_MAX_EDGE } from "@/lib/listing-photos";
+import { shrinkImage } from "@/lib/image-shrink";
 
-/** Shrink a photo to a JPEG no larger than PHOTO_MAX_EDGE on its long side. */
-async function shrink(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, PHOTO_MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("no canvas");
-  ctx.fillStyle = "#ffffff"; // PNGs with transparency would otherwise turn black
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("no blob"))), "image/jpeg", 0.85),
-  );
-}
+const shrink = (file: File) => shrinkImage(file, PHOTO_MAX_EDGE);
 
 export function PhotoUploader({ listingId, count }: { listingId: string; count: number }) {
   const router = useRouter();

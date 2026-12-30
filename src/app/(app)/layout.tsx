@@ -4,21 +4,29 @@ import { requireSession } from "@/lib/auth";
 import { CRM_ROLES, ROLE_LABELS, type AppRole } from "@/lib/roles";
 import { signOut } from "@/app/(auth)/actions";
 
-type NavItem = { href: string; label: string; roles: AppRole[] };
+// `labels` lets one page carry a different name for a role, such as "My rental" for tenants.
+type NavItem = { href: string; label: string; roles: AppRole[]; labels?: Partial<Record<AppRole, string>> };
 
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", roles: ["agent", "manager", "finance", "tenant", "admin"] },
+  { href: "/rentals", label: "Rentals", roles: ["tenant"] },
+  { href: "/applications", label: "Applications", roles: ["tenant", ...CRM_ROLES], labels: { tenant: "My applications" } },
+  { href: "/leases", label: "Leases", roles: ["tenant", "finance", ...CRM_ROLES], labels: { tenant: "My rental", finance: "Rent" } },
   { href: "/leads", label: "Leads", roles: CRM_ROLES },
   { href: "/listings", label: "Listings", roles: CRM_ROLES },
   { href: "/prospects", label: "Prospects", roles: CRM_ROLES },
   { href: "/scorecard", label: "Scorecard", roles: CRM_ROLES },
   { href: "/admin/users", label: "Users", roles: ["admin"] },
+  { href: "/admin/privacy", label: "Privacy", roles: ["admin"] },
   { href: "/admin/audit", label: "Audit log", roles: ["admin"] },
 ];
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const { profile } = await requireSession();
-  const items = NAV.filter((n) => n.roles.includes(profile.role));
+  const items = NAV.filter((n) => n.roles.includes(profile.role)).map((n) => ({
+    href: n.href,
+    label: n.labels?.[profile.role] ?? n.label,
+  }));
 
   return (
     <div className="flex flex-1 flex-col">
