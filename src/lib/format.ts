@@ -45,6 +45,12 @@ export function formatMinutes(minutes: number | null | undefined) {
   return m ? `${h} h ${m} min` : `${h} h`;
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}
+
 /** Read a trimmed string field, or null when empty. */
 export function textField(formData: FormData, name: string): string | null {
   const v = formData.get(name);

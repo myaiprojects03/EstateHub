@@ -27,11 +27,13 @@ The schema lives in `supabase/migrations` and is applied in order. Access rules 
 ```bash
 npx supabase start     # first run downloads images
 npx supabase db reset  # applies migrations and the demo seed
-npm run test:db        # runs the access-rule tests
+npm run test:db        # runs the database tests (access rules, listings, storage, matching)
 npx supabase stop
 ```
 
 `supabase/seed/01_dev_users.sql` creates one demo login per role plus sample leads, for the local database only. The logins and the shared dev password are listed at the top of that file.
+
+`supabase/seed/02_dev_listings.sql` adds 16 made-up South African listings, shared between the two demo agents. It is generated from `src/lib/sample-feed.ts` (the same data as the import page's sample feed). After changing that file, run `node scripts/generate-listing-seed.mjs`.
 
 To run the app against the local database, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the values `npx supabase status` prints, for example in a `.env.local` file (it overrides `.env`).
 
@@ -40,8 +42,10 @@ To run the app against the local database, set `NEXT_PUBLIC_SUPABASE_URL` and `N
 ```bash
 npx supabase login
 npx supabase link --project-ref <your-project-ref>
-npx supabase db push
+npx supabase db push --remote
 ```
+
+The hosted project has no demo data. To fill it with sample listings, sign in as an agent, manager or admin and use Listings → Import → Preview sample feed.
 
 New sign-ups are tenants. To make the first admin, run this once in the Supabase dashboard SQL editor, using the email you signed up with:
 
@@ -50,15 +54,17 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 ```
 
 After that, admins promote other users on the Users page.
+
 ## Checks
 
 ```bash
 npm run lint
 npm run typecheck
+npm test        # unit tests (CSV reading, listing validation, import rules)
 npm run build
 ```
 
-The same three run in CI on every push and pull request.
+The same four run in CI on every push and pull request. `npm run test:db` needs the local Supabase stack, so it is run locally.
 
 ## Deployment
 

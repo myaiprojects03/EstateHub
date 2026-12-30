@@ -15,6 +15,7 @@ import {
   type ActivityType,
   type Lead,
 } from "@/lib/leads";
+import { priceSuffix, type ListingType } from "@/lib/listings";
 import { Badge, Card, Field, FormMessage, inputClass } from "@/components/form-bits";
 import { SubmitButton } from "@/components/submit-button";
 import { addActivity, addFollowUp, assignLead, changeStage, completeFollowUp } from "../actions";
@@ -29,6 +30,16 @@ type Activity = {
   author: { full_name: string } | null;
 };
 type FollowUp = { id: string; due_at: string; note: string; done_at: string | null };
+type MatchedListing = {
+  listing_id: string;
+  reference: string;
+  title: string;
+  listing_type: ListingType;
+  suburb: string;
+  city: string;
+  price_cents: number;
+  bedrooms: number | null;
+};
 
 export default function LeadPage(props: PageProps<"/leads/[id]">) {
   return (
@@ -57,7 +68,8 @@ async function LeadContent({
   if (!lead) notFound();
 
   const canAssign = LEAD_MANAGER_ROLES.includes(profile.role);
-  const [activitiesRes, followUpsRes, agentsRes, assignedRes] = await Promise.all([
+  const wantsListing = (lead.interest === "buy" || lead.interest === "rent") && lead.stage !== "closed_won" && lead.stage !== "closed_lost";
+  const [activitiesRes, followUpsRes, agentsRes, assignedRes, matchesRes] = await Promise.all([
     supabase
       .from("lead_activities")
       .select("id, type, body, created_at, author:profiles!author_id(full_name)")
@@ -74,7 +86,11 @@ async function LeadContent({
     lead.assigned_agent_id
       ? supabase.from("profiles").select("full_name").eq("id", lead.assigned_agent_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    wantsListing
+      ? supabase.rpc("match_listings_for_lead", { p_lead_id: id })
+      : Promise.resolve({ data: [] }),
   ]);
+  const matches = (matchesRes.data ?? []) as MatchedListing[];
   const activities = (activitiesRes.data ?? []) as unknown as Activity[];
   const followUps = (followUpsRes.data ?? []) as FollowUp[];
   const agents = (agentsRes.data ?? []) as { id: string; full_name: string }[];
@@ -130,6 +146,38 @@ async function LeadContent({
             </dl>
             {lead.notes ? <p className="mt-4 whitespace-pre-wrap text-sm">{lead.notes}</p> : null}
           </Card>
+
+          {wantsListing ? (
+            <Card title="Matching listings">
+              <p className="mb-3 text-xs text-zinc-500">
+                Available {lead.interest === "buy" ? "for-sale" : "rental"} listings inside the budget
+                {lead.preferred_areas.length > 0 ? ` and in ${lead.preferred_areas.join(" or ")}` : ""}.
+              </p>
+              {matches.length === 0 ? (
+                <p className="text-sm text-zinc-500">No available listings match this lead yet.</p>
+              ) : (
+                <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                  {matches.map((m) => (
+                    <li key={m.listing_id}>
+                      <Link href={`/listings/${m.listing_id}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                        <span>
+                          <span className="block font-medium">{m.title}</span>
+                          <span className="block text-xs text-zinc-500">
+                            {m.suburb}, {m.city}
+                            {m.bedrooms !== null ? ` · ${m.bedrooms} bed` : ""} · {m.reference}
+                          </span>
+                        </span>
+                        <span className="text-sm font-medium">
+                          {formatZar(m.price_cents)}
+                          {priceSuffix(m.listing_type)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          ) : null}
 
           <Card title="History">
             <form action={addActivity} className="mb-4 space-y-3">

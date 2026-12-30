@@ -11,7 +11,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 |-------|------|--------|
 | 0 | Foundation | [x] |
 | 1 | Login, roles and CRM | [x] |
-| 2 | Listings and search | [ ] |
+| 2 | Listings and search | [x] |
 | 3 | Rentals and documents | [ ] |
 | 4 | Commissions and dashboard | [ ] |
 | 5 | AI tools | [ ] |
@@ -77,14 +77,23 @@ Carried to later phases: daily follow-up reminder email and a keep-alive request
 
 ## Phase 2: Listings and search
 
-- [ ] Listings: photos (Supabase Storage), status, owner
-- [ ] Search by area, price, type and features
-- [ ] Buyer matching (leads matched to listings)
-- [ ] CSV import and sample feed import (upload to Storage, then process)
-- [ ] Synthetic South African sample data (areas, prices in ZAR)
-- [ ] No scraping of Property24 or Private Property
+- [x] Listings: photos (private Supabase Storage bucket, signed URLs), status, owner (verified in browser: add, make cover, remove, delete listing removes its files)
+- [x] Photos are shrunk to 1600px in the browser before upload (an 8.7 MB PNG became 1.1 MB); non-image files are refused with a clear message
+- [x] Search by area, price, type, features, bedrooms, bathrooms, status and text, with sorting and paging (verified in browser)
+- [x] Buyer matching in both directions: matching listings on a lead, matching buyers and renters on a listing (budget, area, sale vs rent, available only; verified in browser and in tests)
+- [x] CSV and JSON import: upload to Storage, preview with problem rows explained, then import; re-importing updates instead of duplicating (verified in browser). Sample feed and sample CSV download included
+- [x] Synthetic South African sample data: 16 listings in ZAR across six cities, local seed generated from the same file as the sample feed
+- [x] No scraping of Property24 or Private Property (import accepts files you supply; the page says so)
+- [x] Access rules with tests: 45 listing tests (82 database tests in total) plus 36 unit tests (`npm test`, now in CI)
+- [x] Mobile layout checked at phone width on list, detail, new and import pages
 
-Exit checks: search filters return correct results; CSV import works locally; photos load.
+Exit checks: search filters return correct results (checked against known data); CSV import works locally (create, update, bad rows reported); photos load (signed URLs).
+
+Notes:
+- Listings are for agents, managers and admins. Finance and tenants cannot see them. Whether tenants browse rentals is decided in Phase 3.
+- Agents see all published listings but can only edit their own; another agent's drafts are hidden. Managers and admins see and edit everything.
+- Sample seed listings have no photos. Phase 6 demo data should add some for the live site.
+- The hosted project needs `npx supabase db push --remote` for the new listings migration.
 
 ## Phase 3: Rentals and documents
 
@@ -161,6 +170,7 @@ Exit checks: all handover items delivered and the setup guide works from a fresh
 | 2026-12-28 | Plan created from the developer brief |
 | 2026-12-28 | Phase 0 code scaffolded and verified locally (lint, typecheck, build, health route) |
 | 2026-12-30 | Phase 1 built and checked locally: roles, access rules with tests, auth, leads pipeline, prospects, scorecard, admin users and audit log. Then: hosted database set up, remaining screens clicked through, password reset verified, login form keeps the email after a failed attempt. Daily reminder email carried to Phase 6 |
+| 2026-12-30 | Phase 2 built and checked locally: listings with photos, search, two-way buyer matching, CSV/JSON import with preview, sample data. Fixed during checks: deleting a listing left its photo file behind (storage rule now lets managers clean up), and cancelled imports left uploads behind |
 | 2026-12-29 | Deployment deferred to Phase 6 by request; Phase 0 closed as local-only foundation |
 | 2026-12-28 | Added Phase 6 (Deployment and hardening); Handover is now Phase 7, the last |
 

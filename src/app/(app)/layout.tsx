@@ -9,6 +9,7 @@ type NavItem = { href: string; label: string; roles: AppRole[] };
 const NAV: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", roles: ["agent", "manager", "finance", "tenant", "admin"] },
   { href: "/leads", label: "Leads", roles: CRM_ROLES },
+  { href: "/listings", label: "Listings", roles: CRM_ROLES },
   { href: "/prospects", label: "Prospects", roles: CRM_ROLES },
   { href: "/scorecard", label: "Scorecard", roles: CRM_ROLES },
   { href: "/admin/users", label: "Users", roles: ["admin"] },
