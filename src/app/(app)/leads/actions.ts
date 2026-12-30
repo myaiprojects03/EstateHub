@@ -13,6 +13,18 @@ export type LeadFormState = { error?: string } | undefined;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * The commission rules in the database raise short, readable messages (for example
+ * "Assign an agent before closing this lead as won"). Show those. Anything else, such
+ * as a raw constraint message, gets the plain fallback.
+ */
+function ruleMessage(error: { code?: string; message?: string } | null, fallback: string): string {
+  if (error?.code === "23514" && error.message && !error.message.startsWith("new row") && error.message.length < 240) {
+    return error.message;
+  }
+  return fallback;
+}
+
 function backWithError(leadId: string, message: string): never {
   redirect(`/leads/${leadId}?error=${encodeURIComponent(message)}`);
 }
@@ -104,10 +116,13 @@ export async function changeStage(formData: FormData) {
     .update(update)
     .eq("id", leadId)
     .select("id");
-  if (error || !data?.length) backWithError(leadId, "Could not change the stage.");
+  if (error || !data?.length) backWithError(leadId, ruleMessage(error, "Could not change the stage."));
 
   revalidatePath(`/leads/${leadId}`);
   revalidatePath("/leads");
+  // A deal closed as won creates (or recalculates) a commission, so refresh those pages too.
+  revalidatePath("/commissions");
+  revalidatePath("/dashboard");
   redirect(`/leads/${leadId}`);
 }
 
@@ -125,7 +140,7 @@ export async function assignLead(formData: FormData) {
     .update({ assigned_agent_id: agentId })
     .eq("id", leadId)
     .select("id");
-  if (error || !data?.length) backWithError(leadId, "Could not assign the lead.");
+  if (error || !data?.length) backWithError(leadId, ruleMessage(error, "Could not assign the lead."));
 
   revalidatePath(`/leads/${leadId}`);
   revalidatePath("/leads");

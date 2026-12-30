@@ -1,0 +1,126 @@
+{
+  "about": "Hand-calculated commission test sheet. Every figure below was worked out by hand with pencil and paper, not copied from the code. All money is in cents. Rules: commission = deal x rate; VAT is added on top ('exclusive') or taken out of the commission ('inclusive'); the agent gets their share of the commission EXCLUDING VAT; the agency keeps the rest plus the VAT it must pay over. Each step is rounded to the nearest cent, halves rounded up. The agency share is whatever is left after the agent share, so the parts always add up.",
+  "cases": [
+    {
+      "id": "standard-sale",
+      "title": "Standard sale, VAT added on top",
+      "dealCents": 250000000,
+      "rateBps": 500,
+      "agentShareBps": 6000,
+      "vatRateBps": 1500,
+      "vatMode": "exclusive",
+      "working": "R2 500 000 x 5% = R125 000.00. VAT 15% = R18 750.00. Total R143 750.00. Agent 60% of R125 000 = R75 000.00. Agency keeps R50 000.00.",
+      "expected": { "commissionCents": 12500000, "vatCents": 1875000, "totalCents": 14375000, "agentCents": 7500000, "agencyCents": 5000000 }
+    },
+    {
+      "id": "vat-inclusive",
+      "title": "Commission quoted including VAT",
+      "dealCents": 180000000,
+      "rateBps": 600,
+      "agentShareBps": 5000,
+      "vatRateBps": 1500,
+      "vatMode": "inclusive",
+      "working": "R1 800 000 x 6% = R108 000.00 including VAT. Without VAT: 108 000 / 1.15 = 93 913.0434... = R93 913.04. VAT = 108 000.00 - 93 913.04 = R14 086.96. Agent 50% of R93 913.04 = R46 956.52. Agency R46 956.52.",
+      "expected": { "commissionCents": 9391304, "vatCents": 1408696, "totalCents": 10800000, "agentCents": 4695652, "agencyCents": 4695652 }
+    },
+    {
+      "id": "rounding-up",
+      "title": "Fractions of a cent round to the nearest cent",
+      "dealCents": 33333333,
+      "rateBps": 350,
+      "agentShareBps": 5500,
+      "vatRateBps": 1500,
+      "vatMode": "exclusive",
+      "working": "R333 333.33 x 3.5% = R11 666.66655, which is R11 666.67. VAT 15% = 1 750.0005 = R1 750.00. Total R13 416.67. Agent 55% of 11 666.67 = 6 416.6685 = R6 416.67. Agency = 11 666.67 - 6 416.67 = R5 250.00.",
+      "expected": { "commissionCents": 1166667, "vatCents": 175000, "totalCents": 1341667, "agentCents": 641667, "agencyCents": 525000 }
+    },
+    {
+      "id": "exact-half-cent",
+      "title": "A fraction of exactly half a cent rounds up",
+      "dealCents": 10010,
+      "rateBps": 500,
+      "agentShareBps": 6000,
+      "vatRateBps": 1500,
+      "vatMode": "exclusive",
+      "working": "R100.10 x 5% = 5.005 rand = 500.5 cents, which rounds up to 501 cents (R5.01). VAT 15% of 501 = 75.15 cents = 75 cents. Total 576 cents. Agent 60% of 501 = 300.6 cents = 301 cents. Agency = 501 - 301 = 200 cents.",
+      "expected": { "commissionCents": 501, "vatCents": 75, "totalCents": 576, "agentCents": 301, "agencyCents": 200 }
+    },
+    {
+      "id": "no-vat",
+      "title": "Agency not registered for VAT",
+      "dealCents": 100000000,
+      "rateBps": 750,
+      "agentShareBps": 7000,
+      "vatRateBps": 0,
+      "vatMode": "exclusive",
+      "working": "R1 000 000 x 7.5% = R75 000.00. VAT 0%. Total R75 000.00. Agent 70% = R52 500.00. Agency R22 500.00.",
+      "expected": { "commissionCents": 7500000, "vatCents": 0, "totalCents": 7500000, "agentCents": 5250000, "agencyCents": 2250000 }
+    },
+    {
+      "id": "agent-keeps-all",
+      "title": "Agent takes the whole commission",
+      "dealCents": 320000000,
+      "rateBps": 450,
+      "agentShareBps": 10000,
+      "vatRateBps": 1500,
+      "vatMode": "exclusive",
+      "working": "R3 200 000 x 4.5% = R144 000.00. VAT 15% = R21 600.00. Total R165 600.00. Agent 100% = R144 000.00. Agency keeps R0.00 of the commission.",
+      "expected": { "commissionCents": 14400000, "vatCents": 2160000, "totalCents": 16560000, "agentCents": 14400000, "agencyCents": 0 }
+    },
+    {
+      "id": "agency-keeps-all",
+      "title": "Agency keeps the whole commission",
+      "dealCents": 320000000,
+      "rateBps": 450,
+      "agentShareBps": 0,
+      "vatRateBps": 1500,
+      "vatMode": "exclusive",
+      "working": "Same deal as the previous case. Agent 0% = R0.00. Agency keeps all R144 000.00.",
+      "expected": { "commissionCents": 14400000, "vatCents": 2160000, "totalCents": 16560000, "agentCents": 0, "agencyCents": 14400000 }
+    },
+    {
+      "id": "rental-first-year",
+      "title": "Rental: commission on the first year's rent",
+      "dealCents": 16800000,
+      "rateBps": 800,
+      "agentShareBps": 6500,
+      "vatRateBps": 1500,
+      "vatMode": "exclusive",
+      "working": "R14 000 x 12 = R168 000. R168 000 x 8% = R13 440.00. VAT 15% = R2 016.00. Total R15 456.00. Agent 65% of 13 440 = R8 736.00. Agency R4 704.00.",
+      "expected": { "commissionCents": 1344000, "vatCents": 201600, "totalCents": 1545600, "agentCents": 873600, "agencyCents": 470400 }
+    },
+    {
+      "id": "large-deal",
+      "title": "Large commercial deal",
+      "dealCents": 4500000000,
+      "rateBps": 250,
+      "agentShareBps": 4000,
+      "vatRateBps": 1500,
+      "vatMode": "exclusive",
+      "working": "R45 000 000 x 2.5% = R1 125 000.00. VAT 15% = R168 750.00. Total R1 293 750.00. Agent 40% = R450 000.00. Agency R675 000.00.",
+      "expected": { "commissionCents": 112500000, "vatCents": 16875000, "totalCents": 129375000, "agentCents": 45000000, "agencyCents": 67500000 }
+    },
+    {
+      "id": "inclusive-no-vat",
+      "title": "VAT mode inclusive but 0% VAT",
+      "dealCents": 50000000,
+      "rateBps": 300,
+      "agentShareBps": 6000,
+      "vatRateBps": 0,
+      "vatMode": "inclusive",
+      "working": "R500 000 x 3% = R15 000.00 and there is no VAT to take out. Agent 60% = R9 000.00. Agency R6 000.00.",
+      "expected": { "commissionCents": 1500000, "vatCents": 0, "totalCents": 1500000, "agentCents": 900000, "agencyCents": 600000 }
+    },
+    {
+      "id": "zero-rate",
+      "title": "A 0% rate gives no commission",
+      "dealCents": 100000000,
+      "rateBps": 0,
+      "agentShareBps": 6000,
+      "vatRateBps": 1500,
+      "vatMode": "exclusive",
+      "working": "Any deal x 0% = R0.00, so VAT, agent share and agency share are all R0.00.",
+      "expected": { "commissionCents": 0, "vatCents": 0, "totalCents": 0, "agentCents": 0, "agencyCents": 0 }
+    }
+  ]
+}

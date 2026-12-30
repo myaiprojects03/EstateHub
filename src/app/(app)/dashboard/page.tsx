@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { CRM_ROLES, ROLE_LABELS } from "@/lib/roles";
+import { CRM_ROLES, ROLE_LABELS, type AppRole } from "@/lib/roles";
 import { formatDate, formatDateTime, formatZar } from "@/lib/format";
+import { LEAD_STAGES, STAGE_LABELS } from "@/lib/leads";
 import {
   APPLICATION_STATUS_LABELS,
   APPLICATION_STATUS_TONES,
@@ -16,6 +17,7 @@ import {
 import { Badge, Card } from "@/components/form-bits";
 import { completeFollowUp } from "../leads/actions";
 import { SubmitButton } from "@/components/submit-button";
+import { Stat } from "@/components/stat";
 
 export const metadata = { title: "Dashboard | EstateHub" };
 
@@ -30,7 +32,7 @@ export default async function DashboardPage() {
         <p className="text-sm text-zinc-500">Signed in as {ROLE_LABELS[profile.role]}</p>
       </div>
       {isCrm ? (
-        <CrmSummary />
+        <CrmSummary role={profile.role} />
       ) : profile.role === "tenant" ? (
         <TenantSummary />
       ) : (
@@ -153,16 +155,12 @@ async function FinanceSummary() {
           <p className={`mt-1 text-3xl font-semibold ${total > 0 ? "text-red-600" : "text-green-600"}`}>{formatZar(total)}</p>
         </div>
       </div>
-      <Card>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Commission approvals and reports will be available here soon.
-        </p>
-      </Card>
+      <CommissionsSection role="finance" />
     </>
   );
 }
 
-async function CrmSummary() {
+async function CrmSummary({ role }: { role: AppRole }) {
   const supabase = await createClient();
   const now = new Date().toISOString();
 
@@ -213,6 +211,10 @@ async function CrmSummary() {
         <Stat label={`Leases ending within ${RENEWAL_WINDOW_DAYS} days`} value={endingSoon.count ?? 0} href="/leases" />
       </div>
 
+      <PipelineSection />
+      <ListingsSection />
+      <CommissionsSection role={role} />
+
       <Card title="Follow-ups">
         {rows.length === 0 ? (
           <p className="text-sm text-zinc-500">Nothing scheduled. Add follow-ups on a lead.</p>
@@ -247,28 +249,130 @@ async function CrmSummary() {
   );
 }
 
-function Stat({
-  label,
-  value,
-  href,
-  tone = "neutral",
-}: {
-  label: string;
-  value: number;
-  href?: string;
-  tone?: "neutral" | "good" | "bad";
-}) {
-  const body = (
-    <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <p className="text-sm text-zinc-500">{label}</p>
-      <p
-        className={`mt-1 text-3xl font-semibold ${
-          tone === "bad" ? "text-red-600" : tone === "good" ? "text-green-600" : ""
-        }`}
-      >
-        {value}
+/** Leads by stage. Row Level Security means an agent only counts their own leads. */
+async function PipelineSection() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("pipeline_summary").select("stage, lead_count, deal_value_cents");
+  const byStage = new Map((data ?? []).map((r) => [r.stage as string, r]));
+  const won = byStage.get("closed_won");
+
+  return (
+    <Card title="Pipeline">
+      <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {LEAD_STAGES.map((stage) => (
+          <li key={stage}>
+            <Link
+              href={`/leads?stage=${stage}`}
+              className="block rounded-lg border border-zinc-200 p-3 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
+            >
+              <span className="block text-xs text-zinc-500">{STAGE_LABELS[stage]}</span>
+              <span className="block text-2xl font-semibold">{byStage.get(stage)?.lead_count ?? 0}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-sm text-zinc-500">
+        Closed as won: {formatZar(Number(won?.deal_value_cents ?? 0))} in deals.
       </p>
-    </div>
+    </Card>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
+}
+
+/** Listings by status, for sale and to rent. */
+async function ListingsSection() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("listing_summary").select("listing_type, status, listing_count");
+  const rows = (data ?? []) as { listing_type: "sale" | "rent"; status: string; listing_count: number }[];
+  const count = (type: "sale" | "rent", status: string) =>
+    rows.filter((r) => r.listing_type === type && r.status === status).reduce((n, r) => n + r.listing_count, 0);
+
+  return (
+    <Card title="Listings">
+      <div className="grid gap-4 sm:grid-cols-4">
+        <Stat size="medium" label="For sale" value={count("sale", "available")} href="/listings?type=sale" />
+        <Stat size="medium" label="To rent" value={count("rent", "available")} href="/listings?type=rent" />
+        <Stat size="medium" label="Under offer" value={count("sale", "under_offer") + count("rent", "under_offer")} href="/listings?status=under_offer" />
+        <Stat
+          size="medium"
+          label="Sold or let"
+          value={count("sale", "sold") + count("rent", "let")}
+          href="/listings?status=all"
+        />
+      </div>
+    </Card>
+  );
+}
+
+type CommissionSummaryRow = {
+  status: string;
+  month: string;
+  commission_count: number;
+  commission_cents: number;
+  agent_cents: number;
+};
+
+/** Commission totals. Finance sees the approval queue; an agent sees their own share. */
+async function CommissionsSection({ role }: { role: AppRole }) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("commission_summary")
+    .select("status, month, commission_count, commission_cents, agent_cents");
+  const rows = (data ?? []) as CommissionSummaryRow[];
+  const isAgent = role === "agent";
+
+  const sum = (status: string, onlyThisYear = false) => {
+    const year = todayInJohannesburg().slice(0, 4);
+    const picked = rows.filter((r) => r.status === status && (!onlyThisYear || r.month.startsWith(year)));
+    return {
+      count: picked.reduce((n, r) => n + r.commission_count, 0),
+      cents: picked.reduce((n, r) => n + Number(isAgent ? r.agent_cents : r.commission_cents), 0),
+    };
+  };
+  const pending = sum("pending");
+  const approved = sum("approved");
+  const paid = sum("paid", true);
+  const canApprove = role === "finance" || role === "admin";
+
+  return (
+    <Card title={isAgent ? "My commissions" : "Commissions"}>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat
+          size="medium"
+          label="Needs approval"
+          value={formatZar(pending.cents)}
+          detail={`${pending.count} commission${pending.count === 1 ? "" : "s"}${canApprove && pending.count > 0 ? ", waiting for you" : ""}`}
+          href="/commissions?status=pending"
+          tone={pending.count > 0 ? "warn" : "good"}
+        />
+        <Stat
+          size="medium"
+          label="Approved, to be paid"
+          value={formatZar(approved.cents)}
+          detail={`${approved.count} commission${approved.count === 1 ? "" : "s"}`}
+          href="/commissions?status=approved"
+        />
+        <Stat
+          size="medium"
+          label={`Paid this year`}
+          value={formatZar(paid.cents)}
+          detail={`${paid.count} commission${paid.count === 1 ? "" : "s"}`}
+          href="/commissions?status=paid"
+          tone="good"
+        />
+      </div>
+      <p className="mt-3 text-sm">
+        <Link href="/commissions" className="underline">
+          {isAgent ? "See all my commissions" : "See all commissions"}
+        </Link>
+        {isAgent ? null : (
+          <>
+            {" · "}
+            <Link href="/commissions/report" className="underline">
+              Report
+            </Link>
+          </>
+        )}
+      </p>
+    </Card>
+  );
 }

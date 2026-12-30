@@ -12,8 +12,8 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 | 0 | Foundation | [x] |
 | 1 | Login, roles and CRM | [x] |
 | 2 | Listings and search | [x] |
-| 3 | Rentals and documents | [ ] |
-| 4 | Commissions and dashboard | [ ] |
+| 3 | Rentals and documents | [x] |
+| 4 | Commissions and dashboard | [x] |
 | 5 | AI tools | [ ] |
 | 6 | Deployment and hardening | [ ] |
 | 7 | Handover | [ ] |
@@ -120,13 +120,28 @@ Notes:
 
 ## Phase 4: Commissions and dashboard
 
-- [ ] Configurable splits between agency and agents
-- [ ] VAT handling, amounts stored as integer cents
-- [ ] Approval before payout (Finance), with change history
-- [ ] Hand-calculated test sheet committed as test fixtures
-- [ ] Dashboard: pipeline, listings, rentals, commissions
+- [x] Configurable splits between agency and agents: commission plans (rate, agent's share, VAT rate and mode). One plan is the default; managers and admins can put an individual agent on a different plan
+- [x] VAT handling, amounts stored as integer cents: VAT can be added on top of the commission or included in it. All arithmetic is whole cents with halves rounded up, and the agent's share plus the agency's share always equals the commission exactly
+- [x] Approval before payout (Finance), with change history: closing a lead as won creates a commission that needs approval. Finance (or an admin) approves, rejects (reason required), reopens, withdraws an approval (reason required) or marks it paid. Every step is in a history that shows who did it and when, and the table is also in the audit log
+- [x] Hand-calculated test sheet committed as test fixtures: `src/lib/commission-test-sheet.json`, 11 cases with the working shown. The database tests are generated from it (`node scripts/commission-sheet-sql.mjs`), and a unit test fails if they drift apart
+- [x] Dashboard: pipeline by stage, listings by status, rentals (applications, leases, rent overdue) and commissions (needs approval, approved, paid this year). It follows the same access rules, so an agent only counts their own leads and commissions
+- [x] Report: by agent and by month for a period, and a CSV download
+- [x] Tests: 91 commission tests (262 database tests in total) and 91 unit tests
 
-Exit checks: commission totals match the test sheet exactly; closed deal produces a commission that needs approval.
+Exit checks (both verified against the local database, in the browser): the totals in the sheet come out exactly in the database and in the app's own calculator; an agent closed a lead as won in the app and a commission needing approval appeared (and was linked from the lead); finance approved a waiting commission and the history shows who did it. An agent gets a 404 on another agent's commission, and a manager closing a lead with no agent gets a clear message.
+
+Notes:
+- The agent's share is worked out on the commission **before** VAT. VAT is paid over to SARS, so it is not part of either share.
+- A rental deal uses whatever deal value is entered on the lead, for example the first year's rent.
+- A lead cannot be closed as won without an assigned agent (there would be nobody to pay). Changing the deal value or the agent while the commission is still waiting recalculates it. Once it is approved or paid, the lead is locked: finance has to withdraw the approval first. Moving a lead out of "closed won" voids a waiting commission, and closing it again brings the same commission back.
+- Managers and admins manage plans. Only finance and admins decide on commissions; a manager can view but not approve.
+- Changing a plan only affects deals closed afterwards. Each commission keeps a copy of the plan it was worked out with.
+- A commission is kept, with the lead's name, if the lead is erased on request. It is a financial record.
+- The report groups by the month the deal was closed (Johannesburg time), not the payment date.
+- Reference numbers (CM-00001) can skip numbers: a number is used up even if the change that asked for it is rolled back.
+- Finance cannot see the lead pipeline on the dashboard (leads are not theirs to see); they get rent and commissions.
+- Demo data (`04_dev_commissions.sql`): a "Senior agent" plan for agent1, and four commissions: paid, approved, and two needing approval.
+- The hosted project needs `npx supabase db push --remote` for the rentals AND the commissions migrations.
 
 ## Phase 5: AI tools
 
@@ -185,5 +200,6 @@ Exit checks: all handover items delivered and the setup guide works from a fresh
 | 2026-12-30 | Phase 1 built and checked locally: roles, access rules with tests, auth, leads pipeline, prospects, scorecard, admin users and audit log. Then: hosted database set up, remaining screens clicked through, password reset verified, login form keeps the email after a failed attempt. Daily reminder email carried to Phase 6 |
 | 2026-12-30 | Phase 2 built and checked locally: listings with photos, search, two-way buyer matching, CSV/JSON import with preview, sample data. Fixed during checks: deleting a listing left its photo file behind (storage rule now lets managers clean up), and cancelled imports left uploads behind |
 | 2026-12-30 | Phase 3 built and checked locally: tenant applications with documents, review and approval, leases and rent tracking, POPIA erasure. Fixed during checks: starting an application failed on `insert ... returning` |
+| 2026-12-30 | Phase 4 built and checked locally: commission plans and VAT, approval with history, test sheet shared by the database and the app, dashboard for pipeline, listings, rentals and commissions, report with CSV. Seed data and wording checked in the browser as finance, agent and manager |
 | 2026-12-29 | Deployment deferred to Phase 6 by request; Phase 0 closed as local-only foundation |
 | 2026-12-28 | Added Phase 6 (Deployment and hardening); Handover is now Phase 7, the last |

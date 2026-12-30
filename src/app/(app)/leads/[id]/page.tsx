@@ -16,6 +16,7 @@ import {
   type Lead,
 } from "@/lib/leads";
 import { priceSuffix, type ListingType } from "@/lib/listings";
+import { COMMISSION_STATUS_LABELS, COMMISSION_STATUS_TONES, type CommissionStatus } from "@/lib/commission";
 import { Badge, Card, Field, FormMessage, inputClass } from "@/components/form-bits";
 import { SubmitButton } from "@/components/submit-button";
 import { addActivity, addFollowUp, assignLead, changeStage, completeFollowUp } from "../actions";
@@ -90,6 +91,17 @@ async function LeadContent({
       ? supabase.rpc("match_listings_for_lead", { p_lead_id: id })
       : Promise.resolve({ data: [] }),
   ]);
+  // The commission worked out when this lead was closed as won, if the person may see it.
+  const commission =
+    lead.stage === "closed_won"
+      ? (
+          await supabase
+            .from("commissions")
+            .select("id, reference, status")
+            .eq("lead_id", id)
+            .maybeSingle<{ id: string; reference: string; status: CommissionStatus }>()
+        ).data
+      : null;
   const matches = (matchesRes.data ?? []) as MatchedListing[];
   const activities = (activitiesRes.data ?? []) as unknown as Activity[];
   const followUps = (followUpsRes.data ?? []) as FollowUp[];
@@ -141,6 +153,19 @@ async function LeadContent({
               />
               {lead.stage === "closed_won" ? (
                 <Item label="Deal value" value={formatZar(lead.deal_value_cents)} />
+              ) : null}
+              {commission ? (
+                <div>
+                  <dt className="text-zinc-500">Commission</dt>
+                  <dd className="font-medium">
+                    <Link href={`/commissions/${commission.id}`} className="underline">
+                      {commission.reference}
+                    </Link>{" "}
+                    <Badge tone={COMMISSION_STATUS_TONES[commission.status]}>
+                      {COMMISSION_STATUS_LABELS[commission.status]}
+                    </Badge>
+                  </dd>
+                </div>
               ) : null}
               {lead.closed_at ? <Item label="Closed" value={formatDateTime(lead.closed_at)} /> : null}
             </dl>

@@ -27,7 +27,7 @@ The schema lives in `supabase/migrations` and is applied in order. Access rules 
 ```bash
 npx supabase start     # first run downloads images
 npx supabase db reset  # applies migrations and the demo seed
-npm run test:db        # runs the database tests (access rules, listings, rentals, documents, storage, matching)
+npm run test:db        # runs the database tests (access rules, listings, rentals, documents, storage, matching, commissions)
 npx supabase stop
 ```
 
@@ -36,6 +36,10 @@ npx supabase stop
 `supabase/seed/02_dev_listings.sql` adds 16 made-up South African listings, shared between the two demo agents. It is generated from `src/lib/sample-feed.ts` (the same data as the import page's sample feed). After changing that file, run `node scripts/generate-listing-seed.mjs`.
 
 `supabase/seed/03_dev_rentals.sql` adds rental demo data for the tenant login: an active lease with some rent overdue and an application waiting for review. Uploaded documents are not seeded, so upload a PDF or photo as the tenant to try opening it as an agent.
+
+`supabase/seed/04_dev_commissions.sql` adds a second commission plan and four demo commissions (paid, approved, and two waiting for finance to approve), so the dashboard and the Commissions pages have something to show.
+
+The commission test sheet lives in `src/lib/commission-test-sheet.json` (hand-calculated, with the working shown). The database tests for it are generated from the sheet: after changing it, run `node scripts/commission-sheet-sql.mjs`.
 
 To run the app against the local database, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the values `npx supabase status` prints, for example in a `.env.local` file (it overrides `.env`).
 
@@ -62,7 +66,7 @@ After that, admins promote other users on the Users page.
 ```bash
 npm run lint
 npm run typecheck
-npm test        # unit tests (CSV reading, listing validation, import rules)
+npm test        # unit tests (CSV reading, listing validation, import rules, rentals, commission sums against the test sheet)
 npm run build
 ```
 

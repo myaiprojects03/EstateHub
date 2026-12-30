@@ -48,7 +48,7 @@ export default async function AuditPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-semibold">Audit log</h1>
-        <p className="text-sm text-zinc-500">The latest 100 changes to profiles, leads and prospects. Entries cannot be edited or removed.</p>
+        <p className="text-sm text-zinc-500">The latest 100 changes to records such as profiles, leads, rentals, commissions and commission plans. Entries cannot be edited or removed.</p>
       </div>
       <Card>
         {entries.length === 0 ? (
