@@ -17,7 +17,7 @@ export default function ForgotPasswordPage() {
       <Field label="Email" htmlFor="email">
         <input id="email" name="email" type="email" autoComplete="email" required className={inputClass} />
       </Field>
-      <SubmitButton pendingText="Sending..." className="w-full">
+      <SubmitButton pendingText="Sending..." variant="slate" className="w-full">
         Send reset link
       </SubmitButton>
       <p className="text-center text-sm">

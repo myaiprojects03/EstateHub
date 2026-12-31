@@ -34,7 +34,7 @@ export default function ResetPasswordPage() {
           className={inputClass}
         />
       </Field>
-      <SubmitButton pendingText="Saving..." className="w-full">
+      <SubmitButton pendingText="Saving..." variant="slate" className="w-full">
         Save password
       </SubmitButton>
     </form>

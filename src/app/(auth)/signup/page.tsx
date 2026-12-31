@@ -48,7 +48,7 @@ export default function SignUpPage() {
           className={inputClass}
         />
       </Field>
-      <SubmitButton pendingText="Creating..." className="w-full">
+      <SubmitButton pendingText="Creating..." variant="slate" className="w-full">
         Create account
       </SubmitButton>
       <p className="text-center text-sm">

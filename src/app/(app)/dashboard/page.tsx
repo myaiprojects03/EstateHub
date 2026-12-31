@@ -14,23 +14,66 @@ import {
   todayInJohannesburg,
   type ApplicationStatus,
 } from "@/lib/rentals";
-import { Badge, Card } from "@/components/form-bits";
+import {
+  Band,
+  EditorialPage,
+  Eyebrow,
+  FigureCard,
+  FigureGrid,
+  GhostLink,
+  Hero,
+  NoteCard,
+  PillRow,
+  SectionHeading,
+  SlateFooter,
+  Tag,
+} from "@/components/editorial";
 import { completeFollowUp } from "../leads/actions";
 import { SubmitButton } from "@/components/submit-button";
-import { Stat } from "@/components/stat";
 
 export const metadata = { title: "Dashboard | EstateHub" };
+
+const TODAY_LONG = new Intl.DateTimeFormat("en-ZA", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Africa/Johannesburg",
+});
 
 export default async function DashboardPage() {
   const { profile } = await requireSession();
   const isCrm = CRM_ROLES.includes(profile.role);
+  const firstName = (profile.full_name || profile.email).split(/\s+/)[0];
+  const tagline = `${ROLE_LABELS[profile.role]} · ${TODAY_LONG.format(new Date())}`;
+
+  const actions =
+    profile.role === "tenant" ? (
+      <>
+        <GhostLink href="/rentals" tone="solid">
+          Browse rentals
+        </GhostLink>
+        <GhostLink href="/applications">My applications</GhostLink>
+      </>
+    ) : profile.role === "finance" ? (
+      <>
+        <GhostLink href="/commissions?status=pending" tone="solid">
+          Review commissions
+        </GhostLink>
+        <GhostLink href="/leases">Rent</GhostLink>
+      </>
+    ) : (
+      <>
+        <GhostLink href="/leads" tone="solid">
+          Open leads
+        </GhostLink>
+        <GhostLink href="/commissions">Commissions</GhostLink>
+      </>
+    );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Hello, {profile.full_name || profile.email}</h1>
-        <p className="text-sm text-zinc-500">Signed in as {ROLE_LABELS[profile.role]}</p>
-      </div>
+    <EditorialPage>
+      <Hero eyebrow="EstateHub" title={`Hello, ${firstName}`} tagline={tagline} actions={actions} />
       {isCrm ? (
         <CrmSummary role={profile.role} />
       ) : profile.role === "tenant" ? (
@@ -38,7 +81,16 @@ export default async function DashboardPage() {
       ) : (
         <FinanceSummary />
       )}
-    </div>
+      <SlateFooter>
+        <div>
+          <p className="font-display text-2xl text-white">EstateHub</p>
+          <p className="mt-1 text-xs text-[#c3cad5]">Real estate management for South African agencies</p>
+        </div>
+        <p className="max-w-xs text-xs leading-relaxed text-[#c3cad5]">
+          You see only what your role is allowed to see. Every person, property and amount here is made up.
+        </p>
+      </SlateFooter>
+    </EditorialPage>
   );
 }
 
@@ -79,48 +131,58 @@ async function TenantSummary() {
   return (
     <>
       {lease ? (
-        <Card title="My rental">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="font-medium">{lease.listing_title}</p>
-              <p className="text-sm text-zinc-500">
-                {formatZar(lease.monthly_rent_cents)} / month · lease ends {formatDate(lease.end_date)} ({endsInText(lease.end_date, today)})
-              </p>
-              {owed > 0 ? <p className="mt-1 text-sm text-red-600">{formatZar(owed)} of rent is overdue.</p> : null}
+        <Band tone="cream" narrow>
+          <Eyebrow className="mb-6 text-center">My rental</Eyebrow>
+          <div className="bg-white p-2 shadow-[0_1px_0_#e6dfd0,0_14px_28px_-18px_rgba(60,48,28,0.35)]">
+            <div className="flex flex-wrap items-center justify-between gap-5 border border-[#ece5d6] p-6">
+              <div>
+                <p className="font-display text-3xl font-medium leading-tight">{lease.listing_title}</p>
+                <p className="mt-2 text-sm text-[#6f675c]">
+                  {formatZar(lease.monthly_rent_cents)} a month · lease ends {formatDate(lease.end_date)} (
+                  {endsInText(lease.end_date, today)})
+                </p>
+                {owed > 0 ? (
+                  <p className="mt-2 text-sm text-[#9b2c2c]">{formatZar(owed)} of rent is overdue.</p>
+                ) : null}
+              </div>
+              <GhostLink href={`/leases/${lease.id}`} tone="slate">
+                Lease and rent
+              </GhostLink>
             </div>
-            <Link href={`/leases/${lease.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-zinc-300 px-4 text-sm font-medium hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800">
-              Lease and rent
-            </Link>
           </div>
-        </Card>
+        </Band>
       ) : null}
 
-      <Card title="My applications">
+      <Band tone="white" narrow>
+        <SectionHeading eyebrow="Where things stand" title="My applications" />
         {rows.length === 0 ? (
-          <p className="text-sm text-zinc-500">
+          <p className="text-center font-display text-xl italic text-[#6f675c]">
             You have not applied for a rental yet. Browse what is available and apply from your phone.
           </p>
         ) : (
-          <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="space-y-3">
             {rows.map((r) => (
               <li key={r.id}>
-                <Link href={`/applications/${r.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                <Link
+                  href={`/applications/${r.id}`}
+                  className="flex flex-wrap items-center justify-between gap-3 border border-[#ddd5c6] bg-[#faf7ef] p-5 transition-colors hover:border-[#3c4859] hover:bg-white"
+                >
                   <span>
-                    <span className="block font-medium">{r.listing_title}</span>
-                    <span className="block text-xs text-zinc-500">{r.listing_suburb}</span>
+                    <span className="block font-display text-2xl font-medium leading-tight">{r.listing_title}</span>
+                    <span className="mt-1 block text-xs tracking-wide text-[#6f675c]">{r.listing_suburb}</span>
                   </span>
-                  <Badge tone={APPLICATION_STATUS_TONES[r.status]}>{APPLICATION_STATUS_LABELS[r.status]}</Badge>
+                  <Tag tone={APPLICATION_STATUS_TONES[r.status]}>{APPLICATION_STATUS_LABELS[r.status]}</Tag>
                 </Link>
               </li>
             ))}
           </ul>
         )}
-        <div className="mt-4">
-          <Link href="/rentals" className="inline-flex min-h-11 items-center rounded-lg bg-zinc-900 px-4 text-sm font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">
+        <div className="mt-8 text-center">
+          <GhostLink href="/rentals" tone="slate">
             Browse rentals
-          </Link>
+          </GhostLink>
         </div>
-      </Card>
+      </Band>
     </>
   );
 }
@@ -147,15 +209,20 @@ async function FinanceSummary() {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat label="Active leases" value={active.count ?? 0} href="/leases" />
-        <Stat label="Overdue rent charges" value={overdue.length} tone={overdue.length > 0 ? "bad" : "good"} href="/leases" />
-        <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-          <p className="text-sm text-zinc-500">Total rent overdue</p>
-          <p className={`mt-1 text-3xl font-semibold ${total > 0 ? "text-red-600" : "text-green-600"}`}>{formatZar(total)}</p>
+      <Band tone="cream">
+        <Eyebrow className="mb-8 text-center">Rent at a glance</Eyebrow>
+        <div className="grid gap-6 sm:grid-cols-3">
+          <FigureCard label="Active leases" value={active.count ?? 0} href="/leases" />
+          <FigureCard
+            label="Overdue rent charges"
+            value={overdue.length}
+            tone={overdue.length > 0 ? "bad" : "good"}
+            href="/leases"
+          />
+          <FigureCard label="Total rent overdue" value={formatZar(total)} tone={total > 0 ? "bad" : "good"} />
         </div>
-      </div>
-      <CommissionsSection role="finance" />
+      </Band>
+      <CommissionsSection role="finance" tone="white" />
     </>
   );
 }
@@ -203,48 +270,76 @@ async function CrmSummary({ role }: { role: AppRole }) {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Stat label="Open leads" value={open.count ?? 0} href="/leads" />
-        <Stat label="New enquiries" value={newLeads.count ?? 0} href="/leads?stage=enquiry" />
-        <Stat label="Overdue follow-ups" value={overdue} tone={overdue > 0 ? "bad" : "good"} />
-        <Stat label="Rental applications to review" value={toReview.count ?? 0} href="/applications" tone={(toReview.count ?? 0) > 0 ? "bad" : "good"} />
-        <Stat label={`Leases ending within ${RENEWAL_WINDOW_DAYS} days`} value={endingSoon.count ?? 0} href="/leases" />
-      </div>
+      <Band tone="cream">
+        <Eyebrow className="mb-8 text-center">The work at a glance</Eyebrow>
+        <FigureGrid>
+          <FigureCard label="Open leads" value={open.count ?? 0} href="/leads" />
+          <FigureCard label="New enquiries" value={newLeads.count ?? 0} href="/leads?stage=enquiry" />
+          <FigureCard label="Overdue follow-ups" value={overdue} tone={overdue > 0 ? "bad" : "good"} />
+          <FigureCard
+            label="Rental applications to review"
+            value={toReview.count ?? 0}
+            href="/applications"
+            tone={(toReview.count ?? 0) > 0 ? "bad" : "good"}
+          />
+          <FigureCard
+            label={`Leases ending within ${RENEWAL_WINDOW_DAYS} days`}
+            value={endingSoon.count ?? 0}
+            href="/leases"
+          />
+        </FigureGrid>
+      </Band>
 
       <PipelineSection />
+      <CommissionsSection role={role} tone="cream" />
       <ListingsSection />
-      <CommissionsSection role={role} />
 
-      <Card title="Follow-ups">
+      <Band tone="white" narrow>
+        <SectionHeading eyebrow="Coming up" title="Follow-ups" />
         {rows.length === 0 ? (
-          <p className="text-sm text-zinc-500">Nothing scheduled. Add follow-ups on a lead.</p>
+          <p className="text-center font-display text-xl italic text-[#6f675c]">
+            Nothing scheduled. Add follow-ups on a lead.
+          </p>
         ) : (
-          <ul className="divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="space-y-3">
             {rows.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <li
+                key={r.id}
+                className="grid gap-x-6 gap-y-3 border border-[#ddd5c6] bg-white p-4 sm:grid-cols-[9rem_1fr_auto] sm:items-center"
+              >
+                <div>
+                  <Eyebrow>Due</Eyebrow>
+                  <p className="mt-1 font-display text-lg font-medium leading-tight">{formatDateTime(r.due_at)}</p>
+                  {r.due_at < now ? (
+                    <div className="mt-1.5">
+                      <Tag tone="bad">Overdue</Tag>
+                    </div>
+                  ) : null}
+                </div>
                 <div className="min-w-0">
-                  <Link href={`/leads/${r.lead_id}`} className="font-medium underline">
+                  <Eyebrow>Lead</Eyebrow>
+                  <Link href={`/leads/${r.lead_id}`} className="mt-1 block font-display text-lg font-medium leading-tight underline decoration-[#cfc6b4] underline-offset-4 hover:decoration-[#26231f]">
                     {r.leads?.full_name ?? "Lead"}
                   </Link>
-                  <p className="text-sm text-zinc-500">
-                    {formatDateTime(r.due_at)} {r.note ? `: ${r.note}` : ""}
-                  </p>
+                  {r.note ? <p className="mt-1 text-sm text-[#6f675c]">{r.note}</p> : null}
                 </div>
-                <div className="flex items-center gap-3">
-                  {r.due_at < now ? <Badge tone="bad">Overdue</Badge> : null}
-                  <form action={completeFollowUp}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <input type="hidden" name="lead_id" value={r.lead_id} />
-                    <SubmitButton variant="secondary" pendingText="...">
-                      Done
-                    </SubmitButton>
-                  </form>
-                </div>
+                <form action={completeFollowUp}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <input type="hidden" name="lead_id" value={r.lead_id} />
+                  <SubmitButton variant="outline" pendingText="...">
+                    Done
+                  </SubmitButton>
+                </form>
               </li>
             ))}
           </ul>
         )}
-      </Card>
+        <div className="mt-8 text-center">
+          <GhostLink href="/leads" tone="slate">
+            View all leads
+          </GhostLink>
+        </div>
+      </Band>
     </>
   );
 }
@@ -254,27 +349,35 @@ async function PipelineSection() {
   const supabase = await createClient();
   const { data } = await supabase.from("pipeline_summary").select("stage, lead_count, deal_value_cents");
   const byStage = new Map((data ?? []).map((r) => [r.stage as string, r]));
-  const won = byStage.get("closed_won");
+  const won = Number(byStage.get("closed_won")?.deal_value_cents ?? 0);
 
   return (
-    <Card title="Pipeline">
-      <ul className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {LEAD_STAGES.map((stage) => (
-          <li key={stage}>
-            <Link
-              href={`/leads?stage=${stage}`}
-              className="block rounded-lg border border-zinc-200 p-3 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50"
-            >
-              <span className="block text-xs text-zinc-500">{STAGE_LABELS[stage]}</span>
-              <span className="block text-2xl font-semibold">{byStage.get(stage)?.lead_count ?? 0}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-sm text-zinc-500">
-        Closed as won: {formatZar(Number(won?.deal_value_cents ?? 0))} in deals.
-      </p>
-    </Card>
+    <>
+      <Band tone="white">
+        <SectionHeading eyebrow="From enquiry to closed deal" title="Pipeline" />
+        <ul className="grid grid-cols-2 gap-px border border-[#ddd5c6] bg-[#ddd5c6] sm:grid-cols-3 lg:grid-cols-6">
+          {LEAD_STAGES.map((stage) => (
+            <li key={stage} className="bg-white">
+              <Link
+                href={`/leads?stage=${stage}`}
+                className="block px-4 py-6 text-center transition-colors hover:bg-[#faf7ef]"
+              >
+                <Eyebrow className="text-center">{STAGE_LABELS[stage]}</Eyebrow>
+                <span className="mt-2 block font-display text-5xl font-medium leading-none">
+                  {byStage.get(stage)?.lead_count ?? 0}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Band>
+      <Band tone="ivory" narrow>
+        <p className="text-center font-display text-2xl italic leading-relaxed sm:text-3xl">
+          {won > 0 ? `“${formatZar(won)} in deals closed as won.”` : "“No deals closed as won yet.”"}
+        </p>
+        <Eyebrow className="mt-5 text-center">Closed won</Eyebrow>
+      </Band>
+    </>
   );
 }
 
@@ -287,19 +390,25 @@ async function ListingsSection() {
     rows.filter((r) => r.listing_type === type && r.status === status).reduce((n, r) => n + r.listing_count, 0);
 
   return (
-    <Card title="Listings">
-      <div className="grid gap-4 sm:grid-cols-4">
-        <Stat size="medium" label="For sale" value={count("sale", "available")} href="/listings?type=sale" />
-        <Stat size="medium" label="To rent" value={count("rent", "available")} href="/listings?type=rent" />
-        <Stat size="medium" label="Under offer" value={count("sale", "under_offer") + count("rent", "under_offer")} href="/listings?status=under_offer" />
-        <Stat
-          size="medium"
-          label="Sold or let"
-          value={count("sale", "sold") + count("rent", "let")}
-          href="/listings?status=all"
-        />
-      </div>
-    </Card>
+    <Band tone="ivory">
+      <SectionHeading eyebrow="On the market" title="Listings" />
+      <PillRow
+        items={[
+          { label: "For sale", value: count("sale", "available"), href: "/listings?type=sale" },
+          { label: "To rent", value: count("rent", "available"), href: "/listings?type=rent" },
+          {
+            label: "Under offer",
+            value: count("sale", "under_offer") + count("rent", "under_offer"),
+            href: "/listings?status=under_offer",
+          },
+          {
+            label: "Sold or let",
+            value: count("sale", "sold") + count("rent", "let"),
+            href: "/listings?status=all",
+          },
+        ]}
+      />
+    </Band>
   );
 }
 
@@ -312,13 +421,14 @@ type CommissionSummaryRow = {
 };
 
 /** Commission totals. Finance sees the approval queue; an agent sees their own share. */
-async function CommissionsSection({ role }: { role: AppRole }) {
+async function CommissionsSection({ role, tone }: { role: AppRole; tone: "cream" | "white" }) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("commission_summary")
     .select("status, month, commission_count, commission_cents, agent_cents");
   const rows = (data ?? []) as CommissionSummaryRow[];
   const isAgent = role === "agent";
+  const canApprove = role === "finance" || role === "admin";
 
   const sum = (status: string, onlyThisYear = false) => {
     const year = todayInJohannesburg().slice(0, 4);
@@ -331,48 +441,52 @@ async function CommissionsSection({ role }: { role: AppRole }) {
   const pending = sum("pending");
   const approved = sum("approved");
   const paid = sum("paid", true);
-  const canApprove = role === "finance" || role === "admin";
+  const plural = (n: number) => `${n} commission${n === 1 ? "" : "s"}`;
 
   return (
-    <Card title={isAgent ? "My commissions" : "Commissions"}>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Stat
-          size="medium"
-          label="Needs approval"
-          value={formatZar(pending.cents)}
-          detail={`${pending.count} commission${pending.count === 1 ? "" : "s"}${canApprove && pending.count > 0 ? ", waiting for you" : ""}`}
+    <Band tone={tone}>
+      <SectionHeading eyebrow={isAgent ? "Your share" : "Before VAT"} title={isAgent ? "My commissions" : "Commissions"} />
+      <div className="grid gap-6 sm:grid-cols-3">
+        <NoteCard
+          eyebrow={`Needs approval · ${plural(pending.count)}`}
+          title={formatZar(pending.cents)}
+          body={
+            pending.count === 0
+              ? "Nothing is waiting."
+              : canApprove
+                ? "Waiting for you to approve."
+                : "Waiting for finance to approve."
+          }
           href="/commissions?status=pending"
           tone={pending.count > 0 ? "warn" : "good"}
         />
-        <Stat
-          size="medium"
-          label="Approved, to be paid"
-          value={formatZar(approved.cents)}
-          detail={`${approved.count} commission${approved.count === 1 ? "" : "s"}`}
+        <NoteCard
+          eyebrow={`Approved · ${plural(approved.count)}`}
+          title={formatZar(approved.cents)}
+          body="Approved and waiting to be paid."
           href="/commissions?status=approved"
         />
-        <Stat
-          size="medium"
-          label={`Paid this year`}
-          value={formatZar(paid.cents)}
-          detail={`${paid.count} commission${paid.count === 1 ? "" : "s"}`}
+        <NoteCard
+          eyebrow={`Paid this year · ${plural(paid.count)}`}
+          title={formatZar(paid.cents)}
+          body="Paid out so far this year."
           href="/commissions?status=paid"
           tone="good"
         />
       </div>
-      <p className="mt-3 text-sm">
-        <Link href="/commissions" className="underline">
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <GhostLink href="/commissions" tone="slate">
           {isAgent ? "See all my commissions" : "See all commissions"}
-        </Link>
+        </GhostLink>
         {isAgent ? null : (
-          <>
-            {" · "}
-            <Link href="/commissions/report" className="underline">
-              Report
-            </Link>
-          </>
+          <Link
+            href="/commissions/report"
+            className="inline-flex min-h-11 items-center border border-[#cfc6b4] px-5 text-[0.7rem] font-medium uppercase tracking-[0.16em] transition-colors hover:border-[#3c4859] hover:bg-white"
+          >
+            Report
+          </Link>
         )}
-      </p>
-    </Card>
+      </div>
+    </Band>
   );
 }

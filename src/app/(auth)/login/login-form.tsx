@@ -35,7 +35,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           className={inputClass}
         />
       </Field>
-      <SubmitButton pendingText="Signing in..." className="w-full">
+      <SubmitButton pendingText="Signing in..." variant="slate" className="w-full">
         Sign in
       </SubmitButton>
       <div className="flex justify-between text-sm">
