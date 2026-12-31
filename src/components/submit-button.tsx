@@ -18,11 +18,9 @@ export function SubmitButton({
 }) {
   const { pending } = useFormStatus();
   const styles = {
-    primary: "bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300",
-    secondary:
-      "border border-zinc-300 text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800",
-    danger: "bg-red-600 text-white hover:bg-red-500",
-    // Solid black, for the cream pages (dashboard, sign-in), which stay light whatever the system theme.
+    primary: "bg-[#111] text-white hover:bg-[#333]",
+    secondary: "border border-[#cfc6b4] bg-transparent text-[#26231f] hover:border-[#3c4859] hover:bg-white",
+    danger: "bg-[#9b2c2c] text-white hover:bg-[#7f2323]",
     slate: "bg-[#111] text-white hover:bg-[#333]",
     outline: "border border-[#cfc6b4] bg-transparent text-[#26231f] hover:border-[#3c4859] hover:bg-white",
   }[variant];
@@ -31,7 +29,7 @@ export function SubmitButton({
       type="submit"
       formAction={formAction}
       disabled={pending}
-      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium transition-colors disabled:opacity-60 ${styles} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center px-4 text-xs font-medium uppercase tracking-[0.14em] transition-colors disabled:opacity-60 ${styles} ${className}`}
     >
       {pending ? pendingText : children}
     </button>

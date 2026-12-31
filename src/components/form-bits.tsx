@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const inputClass =
-  "block w-full min-h-11 rounded-lg border border-zinc-300 bg-white px-3 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-300";
+  "block w-full min-h-11 border border-zinc-300 bg-white px-3 text-base text-zinc-900 placeholder:text-zinc-400 focus:border-[#3c4859] focus:outline-none focus:ring-2 focus:ring-[#3c4859]/15";
 
 export function Field({
   label,
@@ -16,7 +16,7 @@ export function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-sm font-medium">
+      <label htmlFor={htmlFor} className="block text-[0.7rem] font-medium uppercase tracking-[0.16em] text-zinc-600">
         {label}
       </label>
       {children}
@@ -28,14 +28,14 @@ export function Field({
 export function FormMessage({ error, message }: { error?: string; message?: string }) {
   if (error) {
     return (
-      <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+      <p role="alert" className="bg-[#f7e4e2] px-3 py-2 text-sm text-[#9b2c2c]">
         {error}
       </p>
     );
   }
   if (message) {
     return (
-      <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800 dark:bg-green-950 dark:text-green-300">
+      <p role="status" className="bg-[#e3efe6] px-3 py-2 text-sm text-[#3d6b4f]">
         {message}
       </p>
     );
@@ -54,9 +54,9 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-5 dark:border-zinc-800 dark:bg-zinc-900 ${className}`}
+      className={`border border-[#ece5d6] bg-white p-4 shadow-[0_1px_0_#e6dfd0,0_14px_28px_-18px_rgba(60,48,28,0.35)] sm:p-5 ${className}`}
     >
-      {title ? <h2 className="mb-3 text-base font-semibold">{title}</h2> : null}
+      {title ? <h2 className="mb-3">{title}</h2> : null}
       {children}
     </section>
   );
@@ -70,14 +70,16 @@ export function Badge({
   tone?: "neutral" | "good" | "warn" | "bad" | "info";
 }) {
   const tones = {
-    neutral: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-    good: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
-    warn: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-    bad: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
-    info: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300",
+    neutral: "border-[#cfc6b4] text-[#5a5349]",
+    good: "border-[#3d6b4f]/60 text-[#3d6b4f]",
+    warn: "border-[#9a6a1f]/60 text-[#9a6a1f]",
+    bad: "border-[#9b2c2c]/60 text-[#9b2c2c]",
+    info: "border-[#3c4859]/50 text-[#3c4859]",
   }[tone];
   return (
-    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${tones}`}>
+    <span
+      className={`inline-block border bg-transparent px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-[0.14em] ${tones}`}
+    >
       {children}
     </span>
   );

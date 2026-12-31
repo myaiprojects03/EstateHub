@@ -2,9 +2,9 @@ import Link from "next/link";
 
 const TONES = {
   neutral: "",
-  good: "text-green-600",
-  warn: "text-amber-600",
-  bad: "text-red-600",
+  good: "text-[#3d6b4f]",
+  warn: "text-[#9a6a1f]",
+  bad: "text-[#9b2c2c]",
 } as const;
 
 /** A number with a label, optionally a link. Used on the dashboard and summaries. */
@@ -24,14 +24,14 @@ export function Stat({
   size?: "large" | "medium";
 }) {
   const body = (
-    <div className="h-full rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <p className="text-sm text-zinc-500">{label}</p>
-      <p className={`mt-1 font-semibold ${size === "large" ? "text-3xl" : "text-xl"} ${TONES[tone]}`}>{value}</p>
+    <div className="h-full border border-[#ece5d6] bg-white p-4 shadow-[0_1px_0_#e6dfd0,0_14px_28px_-18px_rgba(60,48,28,0.35)]">
+      <p className="text-[0.7rem] font-medium uppercase tracking-[0.16em] text-zinc-600">{label}</p>
+      <p className={`font-display mt-1 font-medium ${size === "large" ? "text-4xl" : "text-2xl"} ${TONES[tone]}`}>{value}</p>
       {detail ? <p className="mt-1 text-xs text-zinc-500">{detail}</p> : null}
     </div>
   );
   return href ? (
-    <Link href={href} className="block h-full transition-shadow hover:shadow-md">
+    <Link href={href} className="block h-full transition-opacity hover:opacity-80">
       {body}
     </Link>
   ) : (

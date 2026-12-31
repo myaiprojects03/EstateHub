@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { requireSession } from "@/lib/auth";
 import { CRM_ROLES, ROLE_LABELS, type AppRole } from "@/lib/roles";
 import { signOut } from "@/app/(auth)/actions";
+import { NavLink } from "@/components/nav-link";
 
 // `labels` lets one page carry a different name for a role, such as "My rental" for tenants.
 type NavItem = { href: string; label: string; roles: AppRole[]; labels?: Partial<Record<AppRole, string>> };
@@ -32,23 +33,19 @@ async function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex flex-1 flex-col overflow-x-clip">
-      <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/dashboard" className="text-lg font-semibold tracking-tight">
+      <header className="border-b border-[#e6dfd0] bg-[#f3eee4]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3">
+          <Link href="/dashboard" className="font-display text-2xl font-medium tracking-tight">
             EstateHub
           </Link>
           <nav
             aria-label="Main"
-            className="order-last flex w-full flex-wrap gap-x-1 gap-y-1 sm:order-none sm:w-auto sm:flex-1"
+            className="order-last flex w-full flex-wrap gap-x-1 sm:order-none sm:w-auto sm:flex-1"
           >
             {items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-md px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              >
+              <NavLink key={item.href} href={item.href}>
                 {item.label}
-              </Link>
+              </NavLink>
             ))}
           </nav>
           <div className="flex items-center gap-3 text-sm">
@@ -59,7 +56,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
             <form action={signOut}>
               <button
                 type="submit"
-                className="min-h-10 rounded-md border border-zinc-300 px-3 text-sm hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                className="min-h-10 border border-[#cfc6b4] px-4 text-[0.7rem] font-medium uppercase tracking-[0.16em] hover:border-[#3c4859] hover:bg-white"
               >
                 Sign out
               </button>

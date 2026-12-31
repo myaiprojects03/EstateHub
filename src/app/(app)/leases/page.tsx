@@ -1,3 +1,4 @@
+import { Stat } from "@/components/stat";
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/auth";
@@ -192,16 +193,6 @@ async function LeasesContent({ searchParams }: { searchParams: PageProps<"/lease
           })}
         </ul>
       )}
-    </div>
-  );
-}
-
-function Stat({ label, value, tone = "neutral" }: { label: string; value: string; tone?: "neutral" | "good" | "warn" | "bad" }) {
-  const color = { neutral: "", good: "text-green-600", warn: "text-amber-600", bad: "text-red-600" }[tone];
-  return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-      <p className="text-sm text-zinc-500">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold ${color}`}>{value}</p>
     </div>
   );
 }

@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
+/* One light, warm palette for the whole app. The `dark:` styles in components are switched
+   off (they only apply under a `.dark` class, which is never set), so the system theme
+   cannot change how any page looks. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f3eee4;
+  --foreground: #26231f;
 }
 
 @theme inline {
@@ -13,11 +19,51 @@
   --font-display: var(--font-display), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* The greys used across the app become warm greys, so every page matches the cream theme. */
+@theme {
+  --color-zinc-50: #faf7ef;
+  --color-zinc-100: #f1ece0;
+  --color-zinc-200: #e4dccb;
+  --color-zinc-300: #cfc6b4;
+  --color-zinc-400: #a39a8a;
+  --color-zinc-500: #6f675c;
+  --color-zinc-600: #5a5349;
+  --color-zinc-700: #443f37;
+  --color-zinc-800: #2e2a25;
+  --color-zinc-900: #1b1814;
+  --color-zinc-950: #11100d;
+
+  /* Status colours: muted, warm versions of red, green and amber that sit well on cream. */
+  --color-red-50: #f7e4e2;
+  --color-red-100: #f0d2cf;
+  --color-red-300: #cf8a85;
+  --color-red-500: #b04a45;
+  --color-red-600: #9b2c2c;
+  --color-red-700: #862626;
+  --color-red-800: #6f2020;
+  --color-green-50: #e3efe6;
+  --color-green-100: #d3e6d9;
+  --color-green-600: #3d6b4f;
+  --color-green-700: #345b43;
+  --color-green-800: #2c4d3a;
+  --color-amber-50: #f6ecd6;
+  --color-amber-100: #efe0bd;
+  --color-amber-600: #9a6a1f;
+  --color-amber-700: #85591a;
+  --color-amber-800: #6e4a16;
+
+  /* Square corners, as in the template. Pills and circles (rounded-full) are unchanged. */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+}
+
+/* Checkboxes, radio buttons and sliders use the theme's black instead of the browser's blue. */
+:root {
+  accent-color: #111;
 }
 
 body {
@@ -81,4 +127,34 @@ body {
   border-radius: 0;
   background-color: #e3efe6;
   color: #3d6b4f;
+}
+
+/* Headings inside the app: the serif, at a size that suits it. Headings that set their own
+   serif (the dashboard's) are left alone. */
+main h1:not(.font-display) {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+}
+main h2:not(.font-display) {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: lining-nums;
+}
+main h3:not(.font-display) {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+}
+
+/* Button-like links and buttons across the app: small capitals with spacing, like the template. */
+main :is(a, button).min-h-11 {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
