@@ -7,11 +7,14 @@ export function SubmitButton({
   pendingText = "Working...",
   variant = "primary",
   className = "",
+  formAction,
 }: {
   children: React.ReactNode;
   pendingText?: string;
   variant?: "primary" | "secondary" | "danger" | "slate" | "outline";
   className?: string;
+  /** Send the form to a different action than the form's own, so one form can hold several buttons. */
+  formAction?: (formData: FormData) => void | Promise<void>;
 }) {
   const { pending } = useFormStatus();
   const styles = {
@@ -26,6 +29,7 @@ export function SubmitButton({
   return (
     <button
       type="submit"
+      formAction={formAction}
       disabled={pending}
       className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm font-medium transition-colors disabled:opacity-60 ${styles} ${className}`}
     >

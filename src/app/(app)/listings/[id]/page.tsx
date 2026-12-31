@@ -18,12 +18,22 @@ import {
 } from "@/lib/listings";
 import { INTEREST_LABELS, STAGE_LABELS, STAGE_TONES, type LeadInterest, type LeadStage } from "@/lib/leads";
 import { signedPhotoUrls } from "@/lib/listing-photos";
+import {
+  LISTING_DRAFT_CHOICES,
+  STATUS_LABELS as DRAFT_STATUS_LABELS,
+  STATUS_TONES as DRAFT_STATUS_TONES,
+  draftTitle,
+  type DraftKind,
+  type DraftStatus,
+} from "@/lib/ai/drafts";
 import { Badge, Card, FormMessage, inputClass } from "@/components/form-bits";
 import { SubmitButton } from "@/components/submit-button";
 import { deleteListing, deletePhoto, makeCoverPhoto, setListingStatus } from "../actions";
+import { draftForListing } from "../../ai/actions";
 import { PhotoUploader } from "./photo-uploader";
 
 type Photo = { id: string; storage_path: string; alt_text: string; position: number };
+type ListingDraft = { id: string; kind: DraftKind; channel: string | null; status: DraftStatus; created_at: string };
 type MatchedLead = {
   lead_id: string;
   full_name: string;
@@ -63,7 +73,7 @@ async function ListingContent({
   const isManager = LEAD_MANAGER_ROLES.includes(profile.role);
   const canEdit = isManager || listing.agent_id === user.id;
 
-  const [photosRes, agentRes, matchesRes] = await Promise.all([
+  const [photosRes, agentRes, matchesRes, draftsRes] = await Promise.all([
     supabase
       .from("listing_photos")
       .select("id, storage_path, alt_text, position")
@@ -75,7 +85,16 @@ async function ListingContent({
     listing.status === "available"
       ? supabase.rpc("match_leads_for_listing", { p_listing_id: id })
       : Promise.resolve({ data: [] }),
+    canEdit
+      ? supabase
+          .from("ai_drafts")
+          .select("id, kind, channel, status, created_at")
+          .eq("listing_id", id)
+          .order("created_at", { ascending: false })
+          .limit(5)
+      : Promise.resolve({ data: [] }),
   ]);
+  const drafts = (draftsRes.data ?? []) as ListingDraft[];
   const photos = (photosRes.data ?? []) as Photo[];
   const agentName = (agentRes.data as { full_name: string } | null)?.full_name;
   const matches = (matchesRes.data ?? []) as MatchedLead[];
@@ -203,6 +222,44 @@ async function ListingContent({
           {listing.description ? (
             <Card title="Description">
               <p className="text-sm leading-relaxed whitespace-pre-line">{listing.description}</p>
+            </Card>
+          ) : null}
+
+          {canEdit && ["draft", "available", "under_offer"].includes(listing.status) ? (
+            <Card title="AI marketing drafts">
+              <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
+                The AI writes from this listing&apos;s facts only: type, place, price, rooms, sizes and the features
+                shown above. It never sees the owner, the street address or any notes. You review every draft before
+                it is used, and nothing is posted for you.
+              </p>
+              <form action={draftForListing} className="flex flex-wrap items-end gap-2">
+                <input type="hidden" name="listing_id" value={listing.id} />
+                <select name="what" aria-label="What to write" className={`${inputClass} w-auto flex-1`}>
+                  {LISTING_DRAFT_CHOICES.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+                <SubmitButton variant="slate" pendingText="Writing...">
+                  Draft with AI
+                </SubmitButton>
+              </form>
+              {drafts.length > 0 ? (
+                <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
+                  {drafts.map((d) => (
+                    <li key={d.id}>
+                      <Link href={`/ai/${d.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                        <span>
+                          {draftTitle(d.kind, d.channel)}
+                          <span className="text-zinc-500"> · {formatDate(d.created_at)}</span>
+                        </span>
+                        <Badge tone={DRAFT_STATUS_TONES[d.status]}>{DRAFT_STATUS_LABELS[d.status]}</Badge>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </Card>
           ) : null}
         </div>

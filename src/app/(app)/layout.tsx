@@ -14,6 +14,7 @@ const NAV: NavItem[] = [
   { href: "/leases", label: "Leases", roles: ["tenant", "finance", ...CRM_ROLES], labels: { tenant: "My rental", finance: "Rent" } },
   { href: "/leads", label: "Leads", roles: CRM_ROLES },
   { href: "/listings", label: "Listings", roles: CRM_ROLES },
+  { href: "/ai", label: "AI drafts", roles: CRM_ROLES },
   { href: "/commissions", label: "Commissions", roles: ["agent", "manager", "finance", "admin"], labels: { agent: "My commissions" } },
   { href: "/prospects", label: "Prospects", roles: CRM_ROLES },
   { href: "/scorecard", label: "Scorecard", roles: CRM_ROLES },

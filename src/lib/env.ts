@@ -20,3 +20,22 @@ export function requireSupabasePublicConfig() {
   return { url, anonKey };
 }
 
+
+/**
+ * AI provider settings. Server-only: none of these may start with NEXT_PUBLIC_.
+ *   AI_PROVIDER  mock (default) | hosted | local
+ *   AI_BASE_URL  an OpenAI-compatible API root, for example https://api.groq.com/openai/v1
+ *                (hosted) or http://localhost:11434/v1 (local, Ollama)
+ *   AI_MODEL     the model id
+ *   AI_API_KEY   the key for a hosted provider (local needs none)
+ */
+export function getAiConfig() {
+  const raw = (process.env.AI_PROVIDER ?? "mock").trim().toLowerCase();
+  const provider = raw === "hosted" || raw === "local" ? raw : "mock";
+  return {
+    provider: provider as "mock" | "hosted" | "local",
+    baseUrl: process.env.AI_BASE_URL?.trim() || (provider === "local" ? "http://localhost:11434/v1" : undefined),
+    model: process.env.AI_MODEL?.trim() || (provider === "local" ? "llama3.2" : undefined),
+    apiKey: process.env.AI_API_KEY?.trim() || undefined,
+  };
+}

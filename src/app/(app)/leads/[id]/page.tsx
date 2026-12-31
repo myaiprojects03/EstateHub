@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { CRM_ROLES, LEAD_MANAGER_ROLES } from "@/lib/roles";
-import { formatDateTime, formatZar } from "@/lib/format";
+import { formatDate, formatDateTime, formatZar } from "@/lib/format";
 import {
   ACTIVITY_LABELS,
   ACTIVITY_TYPES,
@@ -20,6 +20,14 @@ import { COMMISSION_STATUS_LABELS, COMMISSION_STATUS_TONES, type CommissionStatu
 import { Badge, Card, Field, FormMessage, inputClass } from "@/components/form-bits";
 import { SubmitButton } from "@/components/submit-button";
 import { addActivity, addFollowUp, assignLead, changeStage, completeFollowUp } from "../actions";
+import { draftFollowUp } from "../../ai/actions";
+import {
+  STATUS_LABELS as DRAFT_STATUS_LABELS,
+  STATUS_TONES as DRAFT_STATUS_TONES,
+  draftTitle,
+  type DraftKind,
+  type DraftStatus,
+} from "@/lib/ai/drafts";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,6 +38,7 @@ type Activity = {
   created_at: string;
   author: { full_name: string } | null;
 };
+type LeadDraft = { id: string; kind: DraftKind; channel: string | null; status: DraftStatus; created_at: string };
 type FollowUp = { id: string; due_at: string; note: string; done_at: string | null };
 type MatchedListing = {
   listing_id: string;
@@ -70,7 +79,7 @@ async function LeadContent({
 
   const canAssign = LEAD_MANAGER_ROLES.includes(profile.role);
   const wantsListing = (lead.interest === "buy" || lead.interest === "rent") && lead.stage !== "closed_won" && lead.stage !== "closed_lost";
-  const [activitiesRes, followUpsRes, agentsRes, assignedRes, matchesRes] = await Promise.all([
+  const [activitiesRes, followUpsRes, agentsRes, assignedRes, matchesRes, draftsRes] = await Promise.all([
     supabase
       .from("lead_activities")
       .select("id, type, body, created_at, author:profiles!author_id(full_name)")
@@ -90,7 +99,15 @@ async function LeadContent({
     wantsListing
       ? supabase.rpc("match_listings_for_lead", { p_lead_id: id })
       : Promise.resolve({ data: [] }),
+    supabase
+      .from("ai_drafts")
+      .select("id, kind, channel, status, created_at")
+      .eq("lead_id", id)
+      .order("created_at", { ascending: false })
+      .limit(5),
   ]);
+  const drafts = (draftsRes.data ?? []) as LeadDraft[];
+  const canSuggest = !lead.marketing_opt_out && lead.stage !== "closed_won" && lead.stage !== "closed_lost";
   // The commission worked out when this lead was closed as won, if the person may see it.
   const commission =
     lead.stage === "closed_won"
@@ -296,6 +313,49 @@ async function LeadContent({
               </form>
             </Card>
           ) : null}
+
+          <Card title="Suggested follow-up">
+            {canSuggest ? (
+              <>
+                <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
+                  The AI sees only this person&apos;s first name, what they are after, their stage and when you last
+                  spoke. Never their contact details or your notes. It is a suggestion: you edit it, and you send it
+                  yourself.
+                </p>
+                <form action={draftFollowUp} className="flex flex-wrap items-end gap-2">
+                  <input type="hidden" name="lead_id" value={lead.id} />
+                  <select name="channel" aria-label="Channel" className={`${inputClass} w-auto flex-1`}>
+                    <option value="whatsapp">WhatsApp message</option>
+                    <option value="email">Email</option>
+                  </select>
+                  <SubmitButton variant="slate" pendingText="Writing...">
+                    Suggest a message
+                  </SubmitButton>
+                </form>
+              </>
+            ) : (
+              <p className="text-sm text-zinc-500">
+                {lead.marketing_opt_out
+                  ? "This person has opted out of marketing, so no message is suggested."
+                  : "Suggestions are for open leads."}
+              </p>
+            )}
+            {drafts.length > 0 ? (
+              <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800">
+                {drafts.map((d) => (
+                  <li key={d.id}>
+                    <Link href={`/ai/${d.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+                      <span>
+                        {draftTitle(d.kind, d.channel)}
+                        <span className="text-zinc-500"> · {formatDate(d.created_at)}</span>
+                      </span>
+                      <Badge tone={DRAFT_STATUS_TONES[d.status]}>{DRAFT_STATUS_LABELS[d.status]}</Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </Card>
 
           <Card title="Follow-ups">
             <form action={addFollowUp} className="mb-4 space-y-3">

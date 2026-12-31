@@ -27,7 +27,7 @@ The schema lives in `supabase/migrations` and is applied in order. Access rules 
 ```bash
 npx supabase start     # first run downloads images
 npx supabase db reset  # applies migrations and the demo seed
-npm run test:db        # runs the database tests (access rules, listings, rentals, documents, storage, matching, commissions)
+npm run test:db        # runs the database tests (access rules, listings, rentals, documents, storage, matching, commissions, AI drafts)
 npx supabase stop
 ```
 
@@ -61,12 +61,18 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 
 After that, admins promote other users on the Users page.
 
+## AI tools
+
+Agents can ask for a property description or a Facebook, Instagram or LinkedIn post on a listing, and a suggested WhatsApp or email follow-up on a lead. Every draft is reviewed, checked against the listing facts and approved by the agent; nothing is sent or posted automatically. Private details (owner, contact, tenant and identity data) are never sent to the AI.
+
+By default the app uses a built-in `mock` writer that needs no key. To use a real model, set `AI_PROVIDER` to `hosted` or `local` and the matching variables in `.env.local` (see `.env.example`). Any OpenAI-compatible service works, so the model can be swapped without code changes.
+
 ## Checks
 
 ```bash
 npm run lint
 npm run typecheck
-npm test        # unit tests (CSV reading, listing validation, import rules, rentals, commission sums against the test sheet)
+npm test        # unit tests (CSV reading, listing validation, import rules, rentals, commission sums against the test sheet, the AI privacy guard and invented-feature check)
 npm run build
 ```
 

@@ -14,7 +14,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 | 2 | Listings and search | [x] |
 | 3 | Rentals and documents | [x] |
 | 4 | Commissions and dashboard | [x] |
-| 5 | AI tools | [ ] |
+| 5 | AI tools | [x] |
 | 6 | Deployment and hardening | [ ] |
 | 7 | Handover | [ ] |
 
@@ -145,14 +145,23 @@ Notes:
 
 ## Phase 5: AI tools
 
-- [ ] AI provider interface (hosted demo provider, mock, optional local)
-- [ ] Property descriptions and social posts from listing facts only
-- [ ] Agent review and approve step before any draft is used
-- [ ] Suggested follow-up messages, never sent automatically
-- [ ] Guard: no identity documents or tenant details in any prompt (tested)
-- [ ] Check for invented features (compare draft to listing facts)
+- [x] AI provider interface (hosted demo provider, mock, optional local): one small interface (`src/lib/ai/types.ts`) with three providers chosen by `AI_PROVIDER`. `mock` (the default) needs no key and no network and writes from fixed templates, so it can only repeat the facts it is given. `hosted` and `local` share one client for any OpenAI-compatible API (a hosted service, or a local model server such as Ollama); only `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY` change
+- [x] Property descriptions and social posts from listing facts only: a description, or a Facebook, Instagram or LinkedIn post, written from a short allow-list of fields (type, suburb, city, province, price, rooms, sizes and the ticked feature tags). The listing's title, description, street address, owner and notes are never read
+- [x] Agent review and approve step before any draft is used: every draft is saved as a suggestion that the agent reads, edits and approves or discards. Approving a description makes it the listing's description in the same database step; approving a post or message just unlocks "Copy text". A reviewed draft can no longer be changed, and the AI's original wording is kept next to the final text
+- [x] Suggested follow-up messages, never sent automatically: a WhatsApp message or email for an open lead, written from the person's first name, what they want, their stage, the preferred areas and days since last contact. Nothing in the app can send a message; the agent copies it and sends it themselves. Leads that opted out of marketing get no suggestion
+- [x] Guard: no identity documents or tenant details in any prompt (tested): prompts are built field by field (never from a whole row), then scanned for emails, phone numbers, ID-style numbers, long digit runs and document words, and for the exact private values of the people involved (owner name, owner contact, street address, a lead's email, phone and surname). Anything found stops the request before it is sent. Tenants, applications, documents and leases are not reachable from the AI code at all
+- [x] Check for invented features (compare draft to listing facts): every draft is compared with the facts. It flags features that are not on the listing, wrong bedroom, bathroom, parking and size numbers, wrong prices, things a listing cannot say (jacuzzi, renovations, nearby schools, finishes) and placeholders or private data in the text. If the first draft has problems the AI is asked once more; whatever is left is shown to the agent, and **a draft with any problem cannot be approved**. The check runs again against the listing as it is at approval time
+- [x] Tests: 43 database tests (305 in total) and 32 unit tests (123 in total)
 
-Exit checks: generated descriptions contain no features missing from the listing; nothing is sent without agent action.
+Exit checks (verified in the browser against the local database): a draft written with a jacuzzi, "sea views", "close to the shops", a wrong bedroom count and a wrong price was flagged on all five and could not be approved; after the text was corrected the approval went through and the listing's description changed. Nothing is sent or posted anywhere. An opted-out lead gets no suggestion, and an existing draft for them cannot be approved.
+
+Notes:
+- The check reads words, not meaning. It is strict on purpose: "no pool" is flagged as a pool mention, and the agent rewords it. It cannot judge whether a sentence is true, so reading the draft is still the agent's job. Place names are not verified.
+- Drafts are visible to the agent who asked for them and to managers and admins. Finance and tenants have no access. Drafts are discarded, not deleted, and disappear with their listing or lead.
+- Each person can create 40 drafts in 24 hours (a database rule), which keeps a free AI plan safe.
+- The "What the AI was told" box on every draft shows exactly the facts that were sent.
+- The hosted provider has not been run against a live service yet (no key in this build); it is covered by tests with a stand-in server. Connecting a real one, and checking that service's current free limits (the brief asks for this), is in Phase 6.
+- The hosted project needs `npx supabase db push --remote` for the AI drafts migration.
 
 ## Phase 6: Deployment and hardening
 
