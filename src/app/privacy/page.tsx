@@ -57,7 +57,8 @@ export default function PrivacyPage() {
           <p>
             Identity documents and tenant details are never sent to an AI service. Where AI is used to suggest a
             property description or a follow-up message, it receives only property facts and a first name, and a
-            person reviews every suggestion before it is used. People who opted out of marketing get no suggested
+            person reviews every suggestion before it is used. The AI service may process that text outside South
+            Africa and does not keep it by default. People who opted out of marketing get no suggested
             messages.
           </p>
         </section>

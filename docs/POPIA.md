@@ -54,7 +54,7 @@ Reviewed on 1 January 2027 against the code in this repository. No real people, 
 - A privacy guard then blocks any prompt that contains an email address, phone number, long number (ID, account or card), the name of an identity document, or the exact private details of the people involved. Nothing is sent when it triggers.
 - Nothing the AI writes is used until a person reviews it, and the output is checked for invented features.
 - Tenant applications, income figures and uploaded documents are not part of any prompt.
-- A first name is still personal information. If a hosted AI service is connected, check its data-retention terms first, and prefer the local model option if the agency does not want first names to leave its systems.
+- A first name is still personal information. With a hosted AI service connected, lead first names and property facts leave the app. The service used for the live site is Groq: it does not keep request data by default, zero data retention can be switched on in its Data Controls, and its data is handled in the United States (a transfer outside South Africa, which POPIA allows with comparable protection). An agency that does not want first names to leave its systems can use the local model option or the built-in writer instead.
 
 ## Still open: decisions for the agency, not code
 

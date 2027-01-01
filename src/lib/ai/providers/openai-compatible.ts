@@ -8,7 +8,14 @@ import { AiError, type AiProvider, type AiRequest } from "../types";
 export class OpenAiCompatibleProvider implements AiProvider {
   constructor(
     readonly name: "hosted" | "local",
-    private readonly options: { baseUrl: string; model: string; apiKey?: string; timeoutMs?: number },
+    private readonly options: {
+      baseUrl: string;
+      model: string;
+      apiKey?: string;
+      timeoutMs?: number;
+      /** Only for models that think before answering. Sent as `reasoning_effort` when set. */
+      reasoningEffort?: "low" | "medium" | "high";
+    },
     private readonly fetchImpl: typeof fetch = fetch,
   ) {}
 
@@ -29,7 +36,9 @@ export class OpenAiCompatibleProvider implements AiProvider {
         body: JSON.stringify({
           model: this.options.model,
           temperature: 0.3,
-          max_tokens: 500,
+          // A model that thinks first spends part of this on the thinking, so give it more room.
+          max_tokens: this.options.reasoningEffort ? 1500 : 500,
+          ...(this.options.reasoningEffort ? { reasoning_effort: this.options.reasoningEffort } : {}),
           messages: [
             { role: "system", content: request.system },
             { role: "user", content: request.prompt },

@@ -1,6 +1,6 @@
 # Platform limits (free plans)
 
-Checked on 2026-12-28 from the official pages linked below. Re-check before Phase 6, because plans change.
+Checked on 2026-12-28 from the official pages linked below. Re-check before relying on them, because plans change (Groq last checked 2027-01-01).
 
 ## Vercel (Hobby plan)
 
@@ -33,6 +33,19 @@ Source: https://supabase.com/pricing
 | Egress | 5 GB / month (+5 GB cached) | Fine for a portfolio project |
 | Monthly active users | 50,000 | Fine |
 | Compute | Shared CPU, 500 MB RAM | Fine |
+
+## Groq (Free plan), the hosted AI service
+
+Checked on 2027-01-01 on Groq's own rate-limit, model and data pages (console.groq.com/docs). Groq cut its free limits on 14 December 2026, so re-check your own numbers on the console's Limits page.
+
+| Item | Limit | What it means for us |
+|------|-------|----------------------|
+| Cost | Free, no payment card | A free account stops at its caps; it is never billed |
+| Model | `openai/gpt-oss-20b` (also `gpt-oss-120b`) | Older Llama models are no longer on the free plan |
+| Requests | 10 a minute, 100 a day | About 100 drafts a day for the whole organization. The app's own limit is 40 drafts per 24 hours per person |
+| Tokens | 8 000 a minute, 200 000 a day | A draft uses roughly 1 000 to 2 000 tokens, so about 5 drafts a minute |
+| Data | Not kept by default; zero data retention can be switched on in Data Controls | Lead first names and property facts only are sent. Data is handled in the United States |
+| Limit reached | Answers with an error (429) | The app shows "The AI service is busy or its free limit is used up" and the built-in writer is a fallback by changing one setting |
 
 ## Decisions that follow from these limits
 

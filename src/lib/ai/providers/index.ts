@@ -16,5 +16,6 @@ export function getAiProvider(config = getAiConfig()): AiProvider {
     baseUrl: config.baseUrl,
     model: config.model,
     apiKey: config.apiKey,
+    reasoningEffort: config.reasoningEffort,
   });
 }

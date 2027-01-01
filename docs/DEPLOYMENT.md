@@ -68,7 +68,28 @@ The live site starts empty. The starter data gives every role something to look 
 
 To rebuild the script after changing any starter file, run `node scripts/generate-live-starter.mjs`.
 
-## 6. Changing things later
+## 6. Connect a real AI service (optional)
+
+Without this step the app writes drafts with its built-in writer. To use a real model, Groq has a free plan with no payment card (limits in `docs/LIMITS.md`).
+
+1. Create a free account at `console.groq.com`.
+2. Open **API Keys > Create API Key**, name it `estatehub` and copy it. Never paste it into chat or commit it.
+3. Optional but recommended: in the console open **Data Controls** and switch on **Zero Data Retention**.
+4. In Vercel open the project's **Settings > Environment Variables**. Change `AI_PROVIDER` from `mock` to `hosted`, and add:
+
+| Name | Value |
+|------|-------|
+| `AI_BASE_URL` | `https://api.groq.com/openai/v1` |
+| `AI_MODEL` | `openai/gpt-oss-20b` |
+| `AI_API_KEY` | the key from step 2 (tick **Sensitive**) |
+| `AI_REASONING_EFFORT` | `low` |
+
+5. Open **Deployments**, choose the latest one, then **Redeploy**. Variables only apply to new deployments.
+6. Sign in as an agent, open a listing, choose what to write in the AI card and press **Draft with AI**. The draft page should say it was written by the hosted AI service, and the check underneath should pass. Invented features are flagged and cannot be approved.
+
+To go back to the built-in writer, set `AI_PROVIDER` to `mock` and redeploy.
+
+## 7. Changing things later
 
 - Every push to `main` deploys to the live address. Other branches get their own preview address.
 - Changing a variable in Vercel only takes effect on the next deploy: use **Deployments > Redeploy**.

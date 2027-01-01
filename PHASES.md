@@ -174,7 +174,7 @@ Goal: the finished app is live on Vercel, production-configured and verified.
 - [ ] Production environment variables set in Vercel (no secrets in the repo; service-role key server-only)
 - [ ] Storage buckets configured: private and encrypted for documents, listing photos as intended
 - [ ] Vercel Cron jobs live and protected (follow-up and lease-renewal reminders)
-- [ ] Hosted AI provider connected and working from Vercel
+- [~] Hosted AI provider connected and working from Vercel: free-plan limits checked on Groq's own pages (`docs/LIMITS.md`), client supports `AI_REASONING_EFFORT`, steps in `docs/DEPLOYMENT.md` section 6; waiting for the account, key and Vercel settings
 - [~] Seed starter data and one login per role on the live site: script ready (`supabase/live/starter-data.sql`, steps in `docs/DEPLOYMENT.md`); waiting for the accounts to be created and the script run
 - [x] POPIA review: consent, role-based access, audit log, deletion on request (written up in `docs/POPIA.md`; fixes need `npx supabase db push --remote` on the hosted project before the matching code goes live)
 - [ ] Full end-to-end run of all five acceptance criteria on the live URL, including on a phone

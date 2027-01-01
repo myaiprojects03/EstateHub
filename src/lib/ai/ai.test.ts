@@ -358,13 +358,13 @@ describe("produceDraft", () => {
 // ---------------------------------------------------------------------------
 describe("providers", () => {
   it("defaults to the mock provider", () => {
-    expect(getAiProvider({ provider: "mock", baseUrl: undefined, model: undefined, apiKey: undefined }).name).toBe("mock");
+    expect(getAiProvider({ provider: "mock", baseUrl: undefined, model: undefined, apiKey: undefined, reasoningEffort: undefined }).name).toBe("mock");
   });
 
   it("says plainly when a hosted or local provider is not set up", () => {
-    expect(() => getAiProvider({ provider: "hosted", baseUrl: undefined, model: undefined, apiKey: undefined })).toThrow(/not set up/);
-    expect(() => getAiProvider({ provider: "hosted", baseUrl: "https://x.test/v1", model: "m", apiKey: undefined })).toThrow(/AI_API_KEY/);
-    expect(getAiProvider({ provider: "local", baseUrl: "http://localhost:11434/v1", model: "llama3.2", apiKey: undefined }).name).toBe("local");
+    expect(() => getAiProvider({ provider: "hosted", baseUrl: undefined, model: undefined, apiKey: undefined, reasoningEffort: undefined })).toThrow(/not set up/);
+    expect(() => getAiProvider({ provider: "hosted", baseUrl: "https://x.test/v1", model: "m", apiKey: undefined, reasoningEffort: undefined })).toThrow(/AI_API_KEY/);
+    expect(getAiProvider({ provider: "local", baseUrl: "http://localhost:11434/v1", model: "llama3.2", apiKey: undefined, reasoningEffort: undefined }).name).toBe("local");
   });
 
   it("sends the chat request in the OpenAI format and reads the answer", async () => {
@@ -383,6 +383,26 @@ describe("providers", () => {
       { role: "system", content: "S" },
       { role: "user", content: "P" },
     ]);
+  });
+
+  it("asks a thinking model to keep its thinking short, and only then", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const fakeFetch = (async (_url: string, init: RequestInit) => {
+      bodies.push(JSON.parse(String(init.body)));
+      return new Response(JSON.stringify({ choices: [{ message: { content: "Hello" } }] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const plain = new OpenAiCompatibleProvider("hosted", { baseUrl: "https://api.test/v1", model: "m", apiKey: "k" }, fakeFetch);
+    const thinking = new OpenAiCompatibleProvider(
+      "hosted",
+      { baseUrl: "https://api.test/v1", model: "m", apiKey: "k", reasoningEffort: "low" },
+      fakeFetch,
+    );
+    await plain.generate({ task: "description", system: "S", prompt: "P" });
+    await thinking.generate({ task: "description", system: "S", prompt: "P" });
+    expect(bodies[0]).not.toHaveProperty("reasoning_effort");
+    expect(bodies[0].max_tokens).toBe(500);
+    expect(bodies[1].reasoning_effort).toBe("low");
+    expect(bodies[1].max_tokens).toBe(1500);
   });
 
   it("turns failures into short messages that do not echo the prompt", async () => {

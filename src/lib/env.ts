@@ -28,6 +28,9 @@ export function requireSupabasePublicConfig() {
  *                (hosted) or http://localhost:11434/v1 (local, Ollama)
  *   AI_MODEL     the model id
  *   AI_API_KEY   the key for a hosted provider (local needs none)
+ *   AI_REASONING_EFFORT  optional: low | medium | high. For models that think before they answer
+ *                (for example openai/gpt-oss-20b on Groq). "low" keeps the thinking short so the
+ *                answer is not cut off. Leave it unset for models that do not think first.
  */
 export function getAiConfig() {
   const raw = (process.env.AI_PROVIDER ?? "mock").trim().toLowerCase();
@@ -37,5 +40,11 @@ export function getAiConfig() {
     baseUrl: process.env.AI_BASE_URL?.trim() || (provider === "local" ? "http://localhost:11434/v1" : undefined),
     model: process.env.AI_MODEL?.trim() || (provider === "local" ? "llama3.2" : undefined),
     apiKey: process.env.AI_API_KEY?.trim() || undefined,
+    reasoningEffort: parseReasoningEffort(process.env.AI_REASONING_EFFORT),
   };
+}
+
+function parseReasoningEffort(raw: string | undefined): "low" | "medium" | "high" | undefined {
+  const v = raw?.trim().toLowerCase();
+  return v === "low" || v === "medium" || v === "high" ? v : undefined;
 }
