@@ -19,7 +19,8 @@ import { priceSuffix, type ListingType } from "@/lib/listings";
 import { COMMISSION_STATUS_LABELS, COMMISSION_STATUS_TONES, type CommissionStatus } from "@/lib/commission";
 import { Badge, Card, Field, FormMessage, inputClass } from "@/components/form-bits";
 import { SubmitButton } from "@/components/submit-button";
-import { addActivity, addFollowUp, assignLead, changeStage, completeFollowUp } from "../actions";
+import { EraseRecord } from "@/components/erase-record";
+import { addActivity, addFollowUp, assignLead, changeStage, completeFollowUp, eraseLead, setMarketingOptOut } from "../actions";
 import { draftFollowUp } from "../../ai/actions";
 import {
   STATUS_LABELS as DRAFT_STATUS_LABELS,
@@ -399,6 +400,33 @@ async function LeadContent({
           </Card>
         </div>
       </div>
+
+      <Card title="Privacy">
+        <div className="space-y-3">
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            {lead.marketing_opt_out
+              ? "This person has opted out of marketing. No messages are suggested for them."
+              : "If this person asks not to be contacted with marketing, record it here."}
+          </p>
+          <form action={setMarketingOptOut}>
+            <input type="hidden" name="id" value={lead.id} />
+            <input type="hidden" name="opt_out" value={lead.marketing_opt_out ? "false" : "true"} />
+            <SubmitButton variant={lead.marketing_opt_out ? "secondary" : "danger"} pendingText="Saving...">
+              {lead.marketing_opt_out ? "Clear marketing opt-out" : "Record marketing opt-out"}
+            </SubmitButton>
+          </form>
+        </div>
+        {profile.role === "admin" ? (
+          <div className="mt-5 space-y-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              If this person asks for their details to be deleted, erase them here. Their notes, follow-ups and AI
+              drafts are deleted with them. A commission worked out from this lead stays as a financial record. The
+              erasure is written to the audit log without any personal details.
+            </p>
+            <EraseRecord action={eraseLead} id={lead.id} what="this lead" />
+          </div>
+        ) : null}
+      </Card>
     </div>
   );
 }

@@ -4,8 +4,9 @@ import { CRM_ROLES } from "@/lib/roles";
 import { formatDate } from "@/lib/format";
 import { Badge, Card } from "@/components/form-bits";
 import { SubmitButton } from "@/components/submit-button";
+import { EraseRecord } from "@/components/erase-record";
 import { ProspectForm } from "./prospect-form";
-import { setConsent, setOptOut } from "./actions";
+import { eraseProspect, setConsent, setOptOut } from "./actions";
 
 export const metadata = { title: "Prospects | EstateHub" };
 
@@ -30,7 +31,7 @@ const CONSENT_LABELS = {
 } as const;
 
 export default async function ProspectsPage() {
-  await requireRole(...CRM_ROLES);
+  const { profile } = await requireRole(...CRM_ROLES);
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("prospects")
@@ -108,6 +109,14 @@ export default async function ProspectsPage() {
                     </SubmitButton>
                   </form>
                 </div>
+                {profile.role === "admin" ? (
+                  <details className="text-sm">
+                    <summary className="cursor-pointer text-zinc-500 underline">Delete this person on request</summary>
+                    <div className="pt-2">
+                      <EraseRecord action={eraseProspect} id={p.id} what="this prospect" />
+                    </div>
+                  </details>
+                ) : null}
               </li>
             ))}
           </ul>

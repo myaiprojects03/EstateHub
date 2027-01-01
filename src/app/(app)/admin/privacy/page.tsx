@@ -63,7 +63,8 @@ async function PrivacyContent({ searchParams }: { searchParams: PageProps<"/admi
         <Link href="/admin/audit" className="underline">
           audit log
         </Link>
-        .
+        , which holds no personal details. To erase a lead, open it and use its Privacy section. To erase a prospect,
+        use the link under their name on the Prospects page.
       </p>
       <FormMessage error={error} message={message} />
 

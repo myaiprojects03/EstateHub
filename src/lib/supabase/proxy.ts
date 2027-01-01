@@ -9,6 +9,7 @@ const PUBLIC_PATHS = [
   "/signup",
   "/forgot-password",
   "/inactive",
+  "/privacy",
 ];
 const PUBLIC_PREFIXES = ["/auth/", "/api/health"];
 

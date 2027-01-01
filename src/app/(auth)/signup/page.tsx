@@ -13,7 +13,11 @@ export default function SignUpPage() {
     <form action={action} className="space-y-4">
       <h1 className="text-xl font-semibold">Create account</h1>
       <p className="text-sm text-zinc-500">
-        New accounts start as tenants. Staff roles are assigned by an admin.
+        New accounts start as tenants. Staff roles are assigned by an admin. See how your details are used in the{" "}
+        <Link href="/privacy" className="underline">
+          privacy notice
+        </Link>
+        .
       </p>
       <FormMessage error={state?.error} message={state?.message} />
       <Field label="Full name" htmlFor="full_name">

@@ -4,7 +4,7 @@ Real estate management platform for a South African agency: leads, listings, ren
 
 Stack: Next.js (App Router, TypeScript, Tailwind), Supabase (Postgres, Auth, Storage), deployed on Vercel.
 
-Project plan and progress: see [PHASES.md](PHASES.md). Putting the app online: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Platform limits: see [docs/LIMITS.md](docs/LIMITS.md).
+Project plan and progress: see [PHASES.md](PHASES.md). Putting the app online: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Privacy review: see [docs/POPIA.md](docs/POPIA.md). Platform limits: see [docs/LIMITS.md](docs/LIMITS.md).
 
 ## Run locally
 

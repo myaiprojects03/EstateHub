@@ -203,3 +203,39 @@ export async function completeFollowUp(formData: FormData) {
   const leadId = textField(formData, "lead_id");
   if (leadId && UUID_RE.test(leadId)) revalidatePath(`/leads/${leadId}`);
 }
+
+/**
+ * Carry out a deletion request (POPIA) for a lead. Admin only. The database removes the
+ * lead with its notes, follow-ups and AI drafts, and logs the erasure without personal details.
+ * A commission worked out from the lead stays as a financial record.
+ */
+export async function eraseLead(formData: FormData) {
+  await requireRole("admin");
+  const id = textField(formData, "id") ?? "";
+  if (!UUID_RE.test(id)) redirect("/leads");
+  if (formData.get("confirm") !== "on") backWithError(id, "Tick the box to confirm. Erasing cannot be undone.");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("erase_lead", { p_lead_id: id });
+  if (error) backWithError(id, "This person could not be erased. Try again.");
+
+  revalidatePath("/leads");
+  revalidatePath("/dashboard");
+  revalidatePath("/commissions");
+  redirect("/leads");
+}
+
+/** Record (or clear) that a lead has opted out of marketing. No suggested messages are written for them. */
+export async function setMarketingOptOut(formData: FormData) {
+  await requireRole(...CRM_ROLES);
+  const id = textField(formData, "id") ?? "";
+  if (!UUID_RE.test(id)) redirect("/leads");
+  const optOut = formData.get("opt_out") === "true";
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("leads").update({ marketing_opt_out: optOut }).eq("id", id);
+  if (error) backWithError(id, "That could not be saved. Try again.");
+
+  revalidatePath(`/leads/${id}`);
+  redirect(`/leads/${id}`);
+}

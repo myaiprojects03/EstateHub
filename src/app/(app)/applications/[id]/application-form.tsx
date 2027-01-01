@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { Field, FormMessage, inputClass } from "@/components/form-bits";
 import { saveApplication, type ApplicationFormState } from "../actions";
@@ -94,7 +95,11 @@ export function ApplicationForm({
           <input type="checkbox" name="consent" className="mt-0.5 size-5 shrink-0" />
           <span>
             I agree that EstateHub and the managing agent may use the details and documents I give here to
-            assess this application. I understand I can ask for them to be deleted at any time.
+            assess this application. I understand I can ask for them to be deleted at any time.{" "}
+            <Link href="/privacy" className="underline">
+              Privacy notice
+            </Link>
+            .
           </span>
         </label>
         {!ready ? (

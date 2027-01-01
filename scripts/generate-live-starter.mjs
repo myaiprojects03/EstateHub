@@ -20,7 +20,7 @@ const accounts = {
 const lookup = (email) => `(select id from public.profiles where lower(email) = '${email}')`;
 
 /** Swap each fixed id for a lookup by email, and fail loudly if one is left over. */
-function useEmails(text, file) {
+function withEmails(text, file) {
   let out = text;
   for (const [id, email] of Object.entries(accounts)) out = out.split(`'${id}'`).join(lookup(email));
   const left = out.match(/00000000-0000-4000-8000-00000000000\d/);
@@ -38,7 +38,7 @@ function body(file, from) {
   } else {
     text = text.replace(/^(--.*\n)+\n?/, "");
   }
-  return useEmails(text.trimEnd(), file);
+  return withEmails(text.trimEnd(), file);
 }
 
 const people = [

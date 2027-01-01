@@ -75,3 +75,15 @@ export async function setOptOut(formData: FormData) {
     .eq("id", id);
   revalidatePath("/prospects");
 }
+
+/** Carry out a deletion request (POPIA) for a prospect. Admin only; the erasure is logged without personal details. */
+export async function eraseProspect(formData: FormData) {
+  await requireRole("admin");
+  const id = textField(formData, "id") ?? "";
+  if (!UUID_RE.test(id)) return;
+  if (formData.get("confirm") !== "on") return;
+
+  const supabase = await createClient();
+  await supabase.rpc("erase_prospect", { p_prospect_id: id });
+  revalidatePath("/prospects");
+}
