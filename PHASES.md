@@ -175,7 +175,7 @@ Goal: the finished app is live on Vercel, production-configured and verified.
 - [ ] Storage buckets configured: private and encrypted for documents, listing photos as intended
 - [ ] Vercel Cron jobs live and protected (follow-up and lease-renewal reminders)
 - [ ] Hosted AI provider connected and working from Vercel
-- [ ] Seed starter data and one login per role on the live site
+- [~] Seed starter data and one login per role on the live site: script ready (`supabase/live/starter-data.sql`, steps in `docs/DEPLOYMENT.md`); waiting for the accounts to be created and the script run
 - [ ] POPIA review: consent, role-based access, audit log, deletion on request
 - [ ] Full end-to-end run of all five acceptance criteria on the live URL, including on a phone
 - [~] Security pass: dependency audit (0 issues), security headers, no exposed keys and themed error pages that show no internals are done locally (`docs/DEPLOYMENT.md`); recheck the headers on the live URL

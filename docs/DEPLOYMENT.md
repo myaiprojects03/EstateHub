@@ -51,7 +51,24 @@ update public.profiles set role = 'admin' where email = 'you@example.com';
 
 After that, sign in again and use the **Users** page to give other people their roles.
 
-## 5. Changing things later
+## 5. Add a login for each role, and the starter data
+
+The live site starts empty. The starter data gives every role something to look at: 16 listings, leads, prospects, a lease with rent history, a rental application and four commissions.
+
+1. In the Supabase dashboard open **Authentication > Users > Add user > Create new user**. Create these five accounts. Tick **Auto Confirm User** and choose your own password for each one (use a different password per account and keep them in a password manager):
+   - `manager@estatehub.test`
+   - `agent1@estatehub.test`
+   - `agent2@estatehub.test`
+   - `finance@estatehub.test`
+   - `tenant@estatehub.test`
+
+   Your own admin account stays as it is. These addresses cannot receive email, so a password reset will not work for them; to change a password, use the dashboard. If the dashboard refuses an address, use any address you like for that role, and replace it in `supabase/live/starter-data.sql` before running it.
+2. Open the **SQL Editor**, paste the whole of `supabase/live/starter-data.sql` and press **Run**. It sets each account's name and role, then adds the starter data. It does all of it or nothing, and it refuses to run a second time.
+3. Sign in as each role on the live site and check what it can see. The agents each see only their own leads, and the tenant sees only their own lease and application.
+
+To rebuild the script after changing any starter file, run `node scripts/generate-live-starter.mjs`.
+
+## 6. Changing things later
 
 - Every push to `main` deploys to the live address. Other branches get their own preview address.
 - Changing a variable in Vercel only takes effect on the next deploy: use **Deployments > Redeploy**.
