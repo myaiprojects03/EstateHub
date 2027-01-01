@@ -37,7 +37,7 @@ async function ImportContent() {
       <Card title="File format">
         <div className="space-y-3 text-sm">
           <p>
-            The first row of a CSV holds the column names. <a className="underline" href="/listings/import/sample.csv">Download the sample CSV</a>{" "}
+            The first row of a CSV holds the column names. <a className="underline" href="/listings/import/starter-listings.csv">Download the starter CSV</a>{" "}
             to see the layout.
           </p>
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">

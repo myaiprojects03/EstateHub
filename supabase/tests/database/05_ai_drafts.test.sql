@@ -8,6 +8,10 @@
 begin;
 select plan(43);
 
+-- Start from an empty drafts table (rolled back at the end), so drafts already in the local
+-- database cannot change the counts below.
+delete from public.ai_drafts;
+
 -- ---------------------------------------------------------------------------
 -- Fixtures (created as the superuser)
 -- ---------------------------------------------------------------------------

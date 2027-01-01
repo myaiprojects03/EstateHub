@@ -41,7 +41,7 @@ async function loadSource(
   userId: string,
   source: ImportSource,
 ): Promise<{ ok: true; name: string; text: string } | { ok: false; error: string }> {
-  if (source.kind === "sample") return { ok: true, name: "sample-feed.json", text: sampleFeedJson() };
+  if (source.kind === "sample") return { ok: true, name: "starter-listings.json", text: sampleFeedJson() };
 
   const path = typeof source.path === "string" ? source.path : "";
   // A person can only read their own import folder (Storage enforces it too).

@@ -18,7 +18,7 @@ Source: https://vercel.com/docs/limits and https://vercel.com/docs/cron-jobs/usa
 | Git organizations | Hobby cannot connect repos owned by a Git organization | Use a personal GitHub repo, or a Vercel team |
 | Request body size for functions | **Not confirmed in the pages read; verify at https://vercel.com/docs/functions/limitations before Phase 2** | Plan already sends documents and CSVs straight to Supabase Storage, so this should not matter |
 
-Hobby is intended for personal, non-commercial use. A portfolio demo fits; a real agency launch would need Pro. Confirm in Vercel's terms.
+Hobby is intended for personal, non-commercial use. A portfolio project fits; a real agency launch would need Pro. Confirm in Vercel's terms.
 
 ## Supabase (Free plan)
 
@@ -26,11 +26,11 @@ Source: https://supabase.com/pricing
 
 | Limit | Value | What it means for EstateHub |
 |-------|-------|-----------------------------|
-| Active projects | 2 | One project for the live demo; use local Supabase for development |
-| Pausing | Free projects pause after 1 week of inactivity | **The live demo will go down if nobody uses it for a week.** Resume it from the dashboard before showing it, or add a daily keep-alive request |
-| Database size | 500 MB | Plenty for synthetic data |
-| File storage | 1 GB | Keep sample photos and documents small; compress listing images |
-| Egress | 5 GB / month (+5 GB cached) | Fine for a demo |
+| Active projects | 2 | One project for the live site; use local Supabase for development |
+| Pausing | Free projects pause after 1 week of inactivity | **The live site will go down if nobody uses it for a week.** Resume it from the dashboard before showing it, or add a daily keep-alive request |
+| Database size | 500 MB | Plenty for a portfolio project |
+| File storage | 1 GB | Keep photos and documents small; compress listing images |
+| Egress | 5 GB / month (+5 GB cached) | Fine for a portfolio project |
 | Monthly active users | 50,000 | Fine |
 | Compute | Shared CPU, 500 MB RAM | Fine |
 

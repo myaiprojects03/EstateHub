@@ -25,6 +25,13 @@ export type AiDraft = {
   created_at: string;
 };
 
+/** How a provider is named on screen. The stored value ("mock", "hosted", "local") stays internal. */
+export function providerLabel(provider: string): string {
+  if (provider === "hosted") return "the hosted AI service";
+  if (provider === "local") return "a local AI model";
+  return "EstateHub's built-in writer";
+}
+
 export const KIND_LABELS: Record<DraftKind, string> = {
   description: "Property description",
   social_post: "Social post",

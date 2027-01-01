@@ -101,12 +101,12 @@ export function ImportPanel({ userId }: { userId: string }) {
             <input ref={fileInput} type="file" accept=".csv,.json,text/csv,application/json" onChange={onFile} disabled={busy} className="sr-only" />
           </label>
         </Card>
-        <Card title="Try the sample feed">
+        <Card title="Try the starter listings">
           <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">
-            16 made-up South African listings. Importing them again updates them instead of adding copies.
+            16 ready-made South African listings. Importing them again updates them instead of adding copies.
           </p>
           <button type="button" className={secondary} disabled={busy} onClick={() => run({ kind: "sample" }, false)}>
-            Preview sample feed
+            Preview starter listings
           </button>
         </Card>
       </div>

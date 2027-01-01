@@ -1,7 +1,7 @@
 -- LOCAL DEVELOPMENT SEED. Runs on `supabase db reset` against the local stack only.
 -- It is NOT applied to the hosted project by `db push`.
 --
--- Demo logins (synthetic people, fake addresses). All use the same dev password:
+-- Test logins (no real people or addresses). All use the same dev password:
 --     EstateHub-dev-2026!
 --   admin@estatehub.test     Admin
 --   manager@estatehub.test   Manager
@@ -52,7 +52,7 @@ update public.profiles set role = 'manager' where id = '00000000-0000-4000-8000-
 update public.profiles set role = 'agent'   where id in ('00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000004');
 update public.profiles set role = 'finance' where id = '00000000-0000-4000-8000-000000000005';
 
--- Sample leads (synthetic). Budgets are in cents.
+-- Starter leads. Budgets are in cents.
 insert into public.leads
   (full_name, email, phone, source, interest, budget_min_cents, budget_max_cents, preferred_areas, stage,
    assigned_agent_id, created_by, consent_given, consent_at, consent_note)

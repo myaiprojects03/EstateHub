@@ -395,7 +395,7 @@ async function ListingsContent({ searchParams }: { searchParams: PageProps<"/lis
           <p className="text-sm text-zinc-500">
             Nothing matches these filters.{" "}
             <Link href="/listings/import" className="underline">
-              Import the sample feed
+              Import the starter listings
             </Link>{" "}
             or{" "}
             <Link href="/listings/new" className="underline">

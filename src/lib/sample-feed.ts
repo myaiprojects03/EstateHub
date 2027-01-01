@@ -1,7 +1,7 @@
-// Synthetic sample listings for South Africa. No real properties, owners or
+// Starter listings for South Africa. No real properties, owners or
 // addresses, and nothing copied from Property24 or Private Property.
 //
-// The same data is used for: the sample CSV download, the "load sample feed"
+// The same data is used for: the starter CSV download, the "Preview starter listings"
 // button on the import page, and the local development seed
 // (scripts/generate-listing-seed.mjs). Keep this file free of imports so Node can
 // run it directly.

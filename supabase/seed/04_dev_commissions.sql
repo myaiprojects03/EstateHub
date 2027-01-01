@@ -1,7 +1,7 @@
 -- LOCAL DEVELOPMENT SEED. Runs on `supabase db reset` against the local stack only.
--- All people and amounts are made up.
+-- No real people or amounts are used.
 --
--- Demo commissions, so the dashboard and the Commissions pages have something to show:
+-- Starter commissions, so the dashboard and the Commissions pages have something to show:
 --   * a "Senior agent" plan (5%, agent keeps 70%) for Thandi Nkosi (agent1)
 --   * Johan Pretorius (agent1), R3 800 000 sale: approved and paid
 --   * Bongani Zulu (agent2), R1 450 000 sale: approved, waiting to be paid
@@ -25,7 +25,7 @@ begin
   select id into bongani from public.leads where full_name = 'Bongani Zulu' limit 1;
   select id into ayesha  from public.leads where full_name = 'Ayesha Moosa' limit 1;
   if johan is null or bongani is null or ayesha is null then
-    raise notice 'Seed leads not found; skipping commission demo data.';
+    raise notice 'Seed leads not found; skipping starter commissions.';
     return;
   end if;
 

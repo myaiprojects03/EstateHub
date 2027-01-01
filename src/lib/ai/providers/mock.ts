@@ -4,7 +4,7 @@ import { AiError, type AiProvider, type AiRequest } from "../types";
 /**
  * A provider that needs no key and no network. It writes from the facts in the prompt
  * using fixed templates, so it can only repeat what it was told. It is the default for
- * development, tests and demos.
+ * development, tests and showing the app without a key.
  */
 
 function list(items: string[]) {
@@ -117,7 +117,7 @@ export class MockProvider implements AiProvider {
     try {
       facts = readPromptFacts(request.prompt);
     } catch {
-      throw new AiError("The mock provider could not read the facts.", "empty");
+      throw new AiError("The built-in writer could not read the facts.", "empty");
     }
     if (request.task === "description") return describe(facts as unknown as F);
     if (request.task === "social_post") return social(facts as unknown as F, String(facts.channel ?? "facebook"));

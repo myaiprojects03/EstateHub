@@ -1,10 +1,10 @@
 # EstateHub
 
-Real estate management platform for a South African agency: leads, listings, rentals and commissions, with AI help for marketing. Uses synthetic data only.
+Real estate management platform for a South African agency: leads, listings, rentals and commissions, with AI help for marketing. Contains no real people, properties or accounts.
 
 Stack: Next.js (App Router, TypeScript, Tailwind), Supabase (Postgres, Auth, Storage), deployed on Vercel.
 
-Project plan and progress: see [PHASES.md](PHASES.md). Platform limits: see [docs/LIMITS.md](docs/LIMITS.md).
+Project plan and progress: see [PHASES.md](PHASES.md). Putting the app online: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Platform limits: see [docs/LIMITS.md](docs/LIMITS.md).
 
 ## Run locally
 
@@ -26,18 +26,18 @@ The schema lives in `supabase/migrations` and is applied in order. Access rules 
 
 ```bash
 npx supabase start     # first run downloads images
-npx supabase db reset  # applies migrations and the demo seed
+npx supabase db reset  # applies migrations and the starter data
 npm run test:db        # runs the database tests (access rules, listings, rentals, documents, storage, matching, commissions, AI drafts)
 npx supabase stop
 ```
 
-`supabase/seed/01_dev_users.sql` creates one demo login per role plus sample leads, for the local database only. The logins and the shared dev password are listed at the top of that file.
+`supabase/seed/01_dev_users.sql` creates one test login per role plus starter leads, for the local database only. The logins and the shared dev password are listed at the top of that file.
 
-`supabase/seed/02_dev_listings.sql` adds 16 made-up South African listings, shared between the two demo agents. It is generated from `src/lib/sample-feed.ts` (the same data as the import page's sample feed). After changing that file, run `node scripts/generate-listing-seed.mjs`.
+`supabase/seed/02_dev_listings.sql` adds 16 South African listings, shared between the two agents. It is generated from `src/lib/sample-feed.ts` (the same data as the import page's starter listings). After changing that file, run `node scripts/generate-listing-seed.mjs`.
 
-`supabase/seed/03_dev_rentals.sql` adds rental demo data for the tenant login: an active lease with some rent overdue and an application waiting for review. Uploaded documents are not seeded, so upload a PDF or photo as the tenant to try opening it as an agent.
+`supabase/seed/03_dev_rentals.sql` adds rental starter data for the tenant login: an active lease with some rent overdue and an application waiting for review. Uploaded documents are not seeded, so upload a PDF or photo as the tenant to try opening it as an agent.
 
-`supabase/seed/04_dev_commissions.sql` adds a second commission plan and four demo commissions (paid, approved, and two waiting for finance to approve), so the dashboard and the Commissions pages have something to show.
+`supabase/seed/04_dev_commissions.sql` adds a second commission plan and four commissions (paid, approved, and two waiting for finance to approve), so the dashboard and the Commissions pages have something to show.
 
 The commission test sheet lives in `src/lib/commission-test-sheet.json` (hand-calculated, with the working shown). The database tests for it are generated from the sheet: after changing it, run `node scripts/commission-sheet-sql.mjs`.
 
@@ -51,7 +51,7 @@ npx supabase link --project-ref <your-project-ref>
 npx supabase db push --remote
 ```
 
-The hosted project has no demo data. To fill it with sample listings, sign in as an agent, manager or admin and use Listings → Import → Preview sample feed.
+The hosted project has no starter data. To fill it with starter listings, sign in as an agent, manager or admin and use Listings → Import → Preview starter listings.
 
 New sign-ups are tenants. To make the first admin, run this once in the Supabase dashboard SQL editor, using the email you signed up with:
 

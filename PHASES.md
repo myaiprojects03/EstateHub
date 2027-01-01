@@ -15,7 +15,7 @@ Status key: `[ ]` not started, `[~]` in progress, `[x]` done.
 | 3 | Rentals and documents | [x] |
 | 4 | Commissions and dashboard | [x] |
 | 5 | AI tools | [x] |
-| 6 | Deployment and hardening | [ ] |
+| 6 | Deployment and hardening | [~] |
 | 7 | Handover | [ ] |
 
 Rule: a phase is only "done" when its exit checks pass locally. Deployment is handled in Phase 6.
@@ -27,14 +27,14 @@ Rule: a phase is only "done" when its exit checks pass locally. Deployment is ha
 We do not deploy until Phase 6, but the code is written so it can be deployed to Vercel without rework.
 
 1. **No local disk writes.** Vercel functions have a read-only, ephemeral filesystem. All uploads go to Supabase Storage, never to `/public` or `fs`.
-2. **Cloud Supabase for the live demo.** A local Supabase instance is fine for development, but Vercel cannot reach it. Migrations live in `supabase/migrations` and are applied to a hosted project.
+2. **Cloud Supabase for the live site.** A local Supabase instance is fine for development, but Vercel cannot reach it. Migrations live in `supabase/migrations` and are applied to a hosted project.
 3. **Secrets only in environment variables.** Set in Vercel project settings. `.env.local` is git-ignored; `.env.example` lists every variable with no values. The Supabase service-role key is server-only and never prefixed `NEXT_PUBLIC_`.
 4. **Large uploads bypass our functions.** Vercel limits request body size on functions, so documents and CSVs upload straight to Supabase Storage (signed upload URLs), then are processed from there.
 5. **Time-limited functions.** Long work (CSV import, AI calls) must be chunked or streamed. Check the current Vercel function duration limit for the chosen plan before Phase 2.
 6. **Scheduled reminders use Vercel Cron** (follow-ups, lease renewals) calling a protected route. Checked: the Hobby plan allows one run per day at most, so reminders are a daily digest (see `docs/LIMITS.md`).
-7. **AI provider must work from Vercel.** A local model cannot be reached from Vercel, so the provider interface has: a hosted free-tier provider for the demo, a deterministic mock for tests, and an optional local provider for development only.
+7. **AI provider must work from Vercel.** A local model cannot be reached from Vercel, so the provider interface has: a hosted free-tier provider for the live site, a deterministic built-in writer for tests, and an optional local provider for development only.
 8. **Build must be clean.** `next build`, type-check and lint pass with no errors in CI before every deploy. Use `@supabase/ssr` for cookie-based auth so middleware and server components work on Vercel.
-9. **Preview deployments.** Each branch gets a Vercel preview; only `main` goes to the live demo URL.
+9. **Preview deployments.** Each branch gets a Vercel preview; only `main` goes to the live site URL.
 10. **Check current free-plan limits first** (Vercel and Supabase), as the brief requires. Record what we found in `docs/LIMITS.md`.
 
 ---
@@ -81,8 +81,8 @@ Carried to later phases: daily follow-up reminder email and a keep-alive request
 - [x] Photos are shrunk to 1600px in the browser before upload (an 8.7 MB PNG became 1.1 MB); non-image files are refused with a clear message
 - [x] Search by area, price, type, features, bedrooms, bathrooms, status and text, with sorting and paging (verified in browser)
 - [x] Buyer matching in both directions: matching listings on a lead, matching buyers and renters on a listing (budget, area, sale vs rent, available only; verified in browser and in tests)
-- [x] CSV and JSON import: upload to Storage, preview with problem rows explained, then import; re-importing updates instead of duplicating (verified in browser). Sample feed and sample CSV download included
-- [x] Synthetic South African sample data: 16 listings in ZAR across six cities, local seed generated from the same file as the sample feed
+- [x] CSV and JSON import: upload to Storage, preview with problem rows explained, then import; re-importing updates instead of duplicating (verified in browser). Starter listings and starter CSV download included
+- [x] South African starter data: 16 listings in ZAR across six cities, local seed generated from the same file as the starter listings
 - [x] No scraping of Property24 or Private Property (import accepts files you supply; the page says so)
 - [x] Access rules with tests: 45 listing tests (82 database tests in total) plus 36 unit tests (`npm test`, now in CI)
 - [x] Mobile layout checked at phone width on list, detail, new and import pages
@@ -92,7 +92,7 @@ Exit checks: search filters return correct results (checked against known data);
 Notes:
 - Listings are for agents, managers and admins. Finance and tenants cannot see them. Whether tenants browse rentals is decided in Phase 3.
 - Agents see all published listings but can only edit their own; another agent's drafts are hidden. Managers and admins see and edit everything.
-- Sample seed listings have no photos. Phase 6 demo data should add some for the live site.
+- Starter listings have no photos. Phase 6 starter data should add some for the live site.
 - The hosted project needs `npx supabase db push --remote` for the new listings migration.
 
 ## Phase 3: Rentals and documents
@@ -106,7 +106,7 @@ Notes:
 - [x] Deletion on request (POPIA): the applicant asks, an admin erases from Privacy requests; files are removed, personal details are scrubbed, an ERASE entry is logged. The audit log never holds the personal details, so erasure is complete
 - [x] Tests: 89 rental tests (171 database tests in total) and 64 unit tests
 
-Exit checks (both verified in browser against the local database): a tenant submitted an application with an ID photo and a PDF on a phone-sized screen; a different agent and a made-up document ID both get 404 on another person's file, and finance cannot see applications.
+Exit checks (both verified in browser against the local database): a tenant submitted an application with an ID photo and a PDF on a phone-sized screen; a different agent and an invalid document ID both get 404 on another person's file, and finance cannot see applications.
 
 Notes:
 - Tenants see rentals through a limited view that hides the street address and the owner. Finance has read-only access to leases and rent, and none to applications.
@@ -114,9 +114,9 @@ Notes:
 - A lease keeps its tenant name and property details as a financial record, so erasing an application does not remove the lease. A listing with applications or a lease cannot be deleted; set it to Withdrawn instead.
 - Rent is charged in full for each calendar month (no proration for a part first or last month). Money is stored as integer cents.
 - Found and fixed during browser checks: starting an application failed because the select rule could not see a row created in the same statement. It is now covered by a test.
-- Not done here, moved to Phase 6: the daily Vercel Cron job and reminder email for renewals (the in-app list is built), plus demo documents on the live site.
+- Not done here, moved to Phase 6: the daily Vercel Cron job and reminder email for renewals (the in-app list is built), plus starter documents on the live site.
 - The hosted project needs `npx supabase db push --remote` for BOTH the listings and the rentals migrations.
-- Demo data (`03_dev_rentals.sql`): Sipho's active lease on the Berea townhouse (rent overdue, ends within 60 days) and a submitted application on the Brooklyn flat.
+- Starter data (`03_dev_rentals.sql`): Sipho's active lease on the Berea townhouse (rent overdue, ends within 60 days) and a submitted application on the Brooklyn flat.
 
 ## Phase 4: Commissions and dashboard
 
@@ -140,12 +140,12 @@ Notes:
 - The report groups by the month the deal was closed (Johannesburg time), not the payment date.
 - Reference numbers (CM-00001) can skip numbers: a number is used up even if the change that asked for it is rolled back.
 - Finance cannot see the lead pipeline on the dashboard (leads are not theirs to see); they get rent and commissions.
-- Demo data (`04_dev_commissions.sql`): a "Senior agent" plan for agent1, and four commissions: paid, approved, and two needing approval.
+- Starter data (`04_dev_commissions.sql`): a "Senior agent" plan for agent1, and four commissions: paid, approved, and two needing approval.
 - The hosted project needs `npx supabase db push --remote` for the rentals AND the commissions migrations.
 
 ## Phase 5: AI tools
 
-- [x] AI provider interface (hosted demo provider, mock, optional local): one small interface (`src/lib/ai/types.ts`) with three providers chosen by `AI_PROVIDER`. `mock` (the default) needs no key and no network and writes from fixed templates, so it can only repeat the facts it is given. `hosted` and `local` share one client for any OpenAI-compatible API (a hosted service, or a local model server such as Ollama); only `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY` change
+- [x] AI provider interface (hosted provider, built-in writer, optional local): one small interface (`src/lib/ai/types.ts`) with three providers chosen by `AI_PROVIDER`. `mock` (the default) needs no key and no network and writes from fixed templates, so it can only repeat the facts it is given. `hosted` and `local` share one client for any OpenAI-compatible API (a hosted service, or a local model server such as Ollama); only `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY` change
 - [x] Property descriptions and social posts from listing facts only: a description, or a Facebook, Instagram or LinkedIn post, written from a short allow-list of fields (type, suburb, city, province, price, rooms, sizes and the ticked feature tags). The listing's title, description, street address, owner and notes are never read
 - [x] Agent review and approve step before any draft is used: every draft is saved as a suggestion that the agent reads, edits and approves or discards. Approving a description makes it the listing's description in the same database step; approving a post or message just unlocks "Copy text". A reviewed draft can no longer be changed, and the AI's original wording is kept next to the final text
 - [x] Suggested follow-up messages, never sent automatically: a WhatsApp message or email for an open lead, written from the person's first name, what they want, their stage, the preferred areas and days since last contact. Nothing in the app can send a message; the agent copies it and sends it themselves. Leads that opted out of marketing get no suggestion
@@ -175,11 +175,11 @@ Goal: the finished app is live on Vercel, production-configured and verified.
 - [ ] Storage buckets configured: private and encrypted for documents, listing photos as intended
 - [ ] Vercel Cron jobs live and protected (follow-up and lease-renewal reminders)
 - [ ] Hosted AI provider connected and working from Vercel
-- [ ] Seed demo data and one login per role on the live site
+- [ ] Seed starter data and one login per role on the live site
 - [ ] POPIA review: consent, role-based access, audit log, deletion on request
 - [ ] Full end-to-end run of all five acceptance criteria on the live URL, including on a phone
-- [ ] Security pass: dependency audit, security headers, no exposed keys, error pages without internals
-- [ ] Final production deploy from `main` and stable demo URL
+- [~] Security pass: dependency audit (0 issues), security headers, no exposed keys and themed error pages that show no internals are done locally (`docs/DEPLOYMENT.md`); recheck the headers on the live URL
+- [ ] Final production deploy from `main` and stable live URL
 
 Exit checks: all five brief acceptance criteria pass on the live URL; every role login works; no secrets in the repository.
 
@@ -190,8 +190,8 @@ Goal: everything the brief lists under "What to hand over", packaged. No new fea
 - [ ] Source code in a clean, tagged release
 - [ ] Setup guide (README): local setup, Supabase migrations, env vars, Vercel deployment steps
 - [ ] `.env.example` complete
-- [ ] Sample data and seed scripts documented
-- [ ] Live demo link with a login for each role
+- [ ] Starter data and seed scripts documented
+- [ ] Live site link with a login for each role
 - [ ] Screenshots of each module and role
 - [ ] Short walkthrough video
 - [ ] Final check: someone else can follow the guide and get a working copy
@@ -207,7 +207,7 @@ Exit checks: all handover items delivered and the setup guide works from a fresh
 | 2026-12-28 | Plan created from the developer brief |
 | 2026-12-28 | Phase 0 code scaffolded and verified locally (lint, typecheck, build, health route) |
 | 2026-12-30 | Phase 1 built and checked locally: roles, access rules with tests, auth, leads pipeline, prospects, scorecard, admin users and audit log. Then: hosted database set up, remaining screens clicked through, password reset verified, login form keeps the email after a failed attempt. Daily reminder email carried to Phase 6 |
-| 2026-12-30 | Phase 2 built and checked locally: listings with photos, search, two-way buyer matching, CSV/JSON import with preview, sample data. Fixed during checks: deleting a listing left its photo file behind (storage rule now lets managers clean up), and cancelled imports left uploads behind |
+| 2026-12-30 | Phase 2 built and checked locally: listings with photos, search, two-way buyer matching, CSV/JSON import with preview, starter data. Fixed during checks: deleting a listing left its photo file behind (storage rule now lets managers clean up), and cancelled imports left uploads behind |
 | 2026-12-30 | Phase 3 built and checked locally: tenant applications with documents, review and approval, leases and rent tracking, POPIA erasure. Fixed during checks: starting an application failed on `insert ... returning` |
 | 2026-12-30 | Phase 4 built and checked locally: commission plans and VAT, approval with history, test sheet shared by the database and the app, dashboard for pipeline, listings, rentals and commissions, report with CSV. Seed data and wording checked in the browser as finance, agent and manager |
 | 2026-12-29 | Deployment deferred to Phase 6 by request; Phase 0 closed as local-only foundation |

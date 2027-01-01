@@ -9,6 +9,7 @@ import {
   STATUS_LABELS,
   STATUS_TONES,
   draftTitle,
+  providerLabel,
   type AiDraft,
 } from "@/lib/ai/drafts";
 import { leadPromptFacts, listingPromptFacts, type LeadFacts, type ListingFacts } from "@/lib/ai/facts";
@@ -96,7 +97,7 @@ async function Content({
               </Link>
             </>
           ) : null}
-          {" · "}Written by the {draft.provider} provider{draft.model ? ` (${draft.model})` : ""} on{" "}
+          {" · "}Written by {providerLabel(draft.provider)}{draft.model ? ` (${draft.model})` : ""} on{" "}
           {formatDateTime(draft.created_at)}
         </p>
       </div>

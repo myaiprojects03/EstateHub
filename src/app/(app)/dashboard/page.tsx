@@ -87,7 +87,7 @@ export default async function DashboardPage() {
           <p className="mt-1 text-xs text-[#c3cad5]">Real estate management for South African agencies</p>
         </div>
         <p className="max-w-xs text-xs leading-relaxed text-[#c3cad5]">
-          You see only what your role is allowed to see. Every person, property and amount here is made up.
+          You see only what your role is allowed to see.
         </p>
       </SlateFooter>
     </EditorialPage>

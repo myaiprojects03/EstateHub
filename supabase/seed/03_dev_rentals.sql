@@ -1,7 +1,7 @@
 -- LOCAL DEVELOPMENT SEED. Runs on `supabase db reset` against the local stack only.
--- All people and properties are made up.
+-- No real people or properties are used.
 --
--- Demo rental data for the tenant login (tenant@estatehub.test, Sipho Khumalo):
+-- Starter rental data for the tenant login (tenant@estatehub.test, Sipho Khumalo):
 --   * an active lease on the Berea townhouse (EH ref FEED-013), started in April 2026,
 --     rent paid up to October, November part paid, December overdue, ending in February 2027
 --     so it shows up under "Renewals due"
@@ -20,7 +20,7 @@ begin
   select * into berea from public.listings where external_ref = 'FEED-013' limit 1;
   select * into brooklyn from public.listings where external_ref = 'FEED-011' limit 1;
   if berea.id is null or brooklyn.id is null then
-    raise notice 'Sample listings not found; skipping rental demo data.';
+    raise notice 'Starter listings not found; skipping starter rental data.';
     return;
   end if;
 
